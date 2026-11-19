@@ -37,6 +37,7 @@
   --c1:#3FB8C9; --c2:#6C9BF2; --c3:#A786E8; --c4:#E2A548; --c5:#EE7598; --c6:#55C788; --c7:#4CC0E6;
   --shadow:0 1px 2px rgba(0,0,0,.3); color-scheme:dark}
 
+*,*::before,*::after{box-sizing:border-box}
 html,body{height:100%}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.6}
@@ -80,8 +81,10 @@ svg.i{width:22px;height:22px;flex:none}
 .field .box{height:46px}
 .topbar .box{min-width:200px}
 
+.rail,.nav{min-width:0}
 @media (max-width:900px){
-  .app{grid-template-columns:1fr}
+  .app{grid-template-columns:minmax(0,1fr)}
+  .nav{max-width:100%;scrollbar-width:thin}
   .rail{padding-block:14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));gap:12px}
   .rail-foot{display:none}
   .nav{flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:2px}
@@ -329,7 +332,7 @@ a.btn-white,a.glass{text-decoration:none}
 .lg-feats{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:10px;text-align:start;width:min(100%,380px)}
 .lg-feats li{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 14px}
 .lg-feats svg{width:20px;height:20px;flex:none}
-@media (max-width:860px){.login{grid-template-columns:1fr;align-content:start;gap:20px}.lg-brand{order:-1}.lg-brand .sp-logo,.lg-feats{display:none}.lg-brand h1{font-size:2.1rem}}
+@media (max-width:860px){.login{grid-template-columns:minmax(0,1fr);align-content:start;gap:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.lg-card{padding:22px}.lg-brand,.lg-card{min-width:0}.lg-brand{order:-1}.lg-brand .sp-logo,.lg-feats{display:none}.lg-brand h1{font-size:2.1rem}}
 
 /* user chip */
 .userbar{display:flex;justify-content:flex-end}
@@ -446,7 +449,7 @@ a.btn-white,a.glass{text-decoration:none}
   </div>
 </div>
 
-<div class="app" dir="rtl" lang="ar">
+<div class="app" dir="rtl" lang="ar" hidden>
   <aside class="rail">
     <div class="brand">
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#3FB8C9" stroke-width="3" stroke-dasharray="80 27" stroke-linecap="round"/><path d="M20 10c-3.6 4.6-6 8-6 11a6 6 0 0 0 12 0c0-3-2.4-6.4-6-11z" fill="#3FB8C9"/></svg>
@@ -1309,8 +1312,8 @@ function runSplash(msg,cb){
   const sp=$("#splash"); $("#spMsg").textContent=msg; sp.hidden=false; sp.classList.remove("out","run"); void sp.offsetWidth; sp.classList.add("run");
   setTimeout(()=>{ sp.classList.add("out"); if(cb)cb(); setTimeout(()=>{sp.hidden=true;sp.classList.remove("out","run");},460); },3000);
 }
-function showLogin(){ $(".app").inert=true; $("#login").hidden=false; setTimeout(()=>{const f=$("#lgName");if(f)f.focus();},60); }
-function enterApp(){ $("#login").hidden=true; $(".app").inert=false; renderUser(); if(location.hash.slice(1)!=="s-home"&&!ROUTES[location.hash.slice(1)])go("s-home"); else render(); }
+function showLogin(){ $(".app").inert=true; $(".app").hidden=true; $("#login").hidden=false; setTimeout(()=>{const f=$("#lgName");if(f)f.focus();},60); }
+function enterApp(){ $("#login").hidden=true; $(".app").hidden=false; $(".app").inert=false; renderUser(); if(location.hash.slice(1)!=="s-home"&&!ROUTES[location.hash.slice(1)])go("s-home"); else render(); }
 const toLatin=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
 $("#lgForm").addEventListener("submit",e=>{
   e.preventDefault();
