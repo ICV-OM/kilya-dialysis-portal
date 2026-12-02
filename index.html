@@ -428,6 +428,45 @@ a.btn-white,a.glass{text-decoration:none}
 .askbar .box{flex:1}
 .askbar .btn{height:48px}
 .lg-card .toggles{margin-top:2px}
+/* users, tracking, reports */
+.pill.role-admin{background:color-mix(in srgb,var(--c5) 14%,transparent);color:var(--c5)}
+.pill.role-nurse{background:color-mix(in srgb,var(--c1) 14%,transparent);color:var(--c1)}
+.pill.role-diet{background:color-mix(in srgb,var(--c6) 14%,transparent);color:var(--c6)}
+ul.clean{margin:0;padding-inline-start:18px;display:flex;flex-direction:column;gap:6px}
+.assign{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.arow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--sunk);cursor:pointer;border:1.5px solid transparent;min-width:0}
+.arow.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.arow input{width:18px;height:18px;accent-color:var(--accent);flex:none}
+.arow .an{display:flex;flex-direction:column;min-width:0;flex:1}
+.arow .an b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr.sel td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.report{background:#fff;color:#14232a;border:1px solid var(--line);border-radius:14px;padding:28px;box-shadow:var(--shadow);font-size:13px;line-height:1.7;overflow-x:auto}
+.report h3{font-size:14px;margin:18px 0 8px;color:#0A7C8C}
+.report table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:6px}
+.report th,.report td{border:1px solid #d5dee1;padding:6px 8px;text-align:start;white-space:normal;color:#14232a;background:#fff}
+.report th{background:#eef4f5;font-weight:700}
+.report .rp-kv th{width:20%}
+.report td.rp-green{background:#e3f3e9} .report td.rp-yellow{background:#fbefd2} .report td.rp-red{background:#fbe2de}
+.rp-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #0A7C8C;padding-bottom:12px}
+.rp-brand{display:flex;gap:10px;align-items:center}
+.rp-brand b{display:block;font-size:18px;font-family:var(--f-display);color:#14232a}
+.rp-brand span,.rp-meta{font-size:12px;color:#5a6d74}
+.rp-title{font-size:20px;margin:16px 0 6px;color:#14232a}
+.report ul{margin:0;padding-inline-start:18px}
+.report pre{white-space:pre-wrap;font-family:inherit;background:#f6f9fa;border:1px solid #d5dee1;border-radius:8px;padding:10px;color:#14232a}
+.rp-sign{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+.rp-sign div{border-top:1px solid #aab4b8;padding-top:8px;display:flex;flex-direction:column;gap:18px;font-size:12px}
+.rp-foot{margin-top:16px;font-size:11px;color:#8a9aa0;text-align:center}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff!important;height:auto}
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{position:absolute;left:0;top:0;width:100%;border:0;box-shadow:none;padding:0;overflow:visible}
+  .splash,.login,.toast{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .report tr{break-inside:avoid}
+}
 </style>
 
 <div class="splash run" id="splash" dir="rtl" lang="ar" role="status" aria-live="polite">
@@ -444,13 +483,13 @@ a.btn-white,a.glass{text-decoration:none}
 <div class="login" id="login" dir="rtl" lang="ar" hidden>
   <form class="lg-card" id="lgForm" novalidate aria-labelledby="lgTitle">
     <span class="lg-mark"><svg width="30" height="30" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="70 25" stroke-linecap="round"/><path d="M20 11c-3.2 4-5.3 7-5.3 9.6a5.3 5.3 0 0 0 10.6 0c0-2.6-2.1-5.6-5.3-9.6z" fill="#fff"/></svg></span>
-    <h2 id="lgTitle">دخول الطاقم الطبي</h2>
-    <p class="muted small">أدخل بياناتك للدخول إلى لوحة متابعة مرضى الغسيل الكلوي.</p>
-    <label class="field">اسم الممرض/ة<span class="box soft" data-ic="users"><input id="lgName" autocomplete="name" placeholder="الاسم الثلاثي" aria-describedby="eName"></span><span class="err" id="eName"></span></label>
+    <h2 id="lgTitle">دخول المنصة</h2>
+    <p class="muted small">أدخل الرقم المدني والرقم الوظيفي المسجّلين لدى مدير النظام.</p>
     <label class="field">الرقم المدني<span class="box soft" data-ic="idcard"><input id="lgCid" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" aria-describedby="eCid"></span><span class="err" id="eCid"></span></label>
     <label class="field">الرقم الوظيفي<span class="box soft" data-ic="badge"><input id="lgEmp" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" aria-describedby="eEmp"></span><span class="err" id="eEmp"></span></label>
-    <div class="field">الصفة<div class="toggles light" role="group" aria-label="الصفة"><button type="button" data-lrole="nurse" aria-pressed="true">ممرض/ة</button><button type="button" data-lrole="diet" aria-pressed="false">أخصائي/ة تغذية</button></div></div>
+    <span class="err" id="eLogin" role="alert"></span>
     <button class="btn lg-btn" type="submit" data-ic="arrow">دخول إلى المنصة</button>
+    <div class="field">حسابات تجريبية للعرض (اضغط لتعبئة البيانات)<div class="sugg" id="demoAcc"></div></div>
     <p class="note"><span data-ic="info"></span><span>نموذج تجريبي: لا تُطلب كلمة مرور، وتُحفظ البيانات في هذا المتصفح فقط. في التشغيل الفعلي يُربط الدخول بحسابات المؤسسة.</span></p>
   </form>
   <div class="lg-brand">
@@ -545,6 +584,7 @@ P.list="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01";
 P.edit="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4";
 P.box="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10";
 P.send="M20 4L3 11l7 3 3 7z";
+P.print="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z";
 const fbox=(icon,inner,unit="",cls="soft")=>`<span class="box ${cls}">${ic(icon)}${inner}${unit?`<span class="unit">${unit}</span>`:""}</span>`;
 const ic=(n,cls="i")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
@@ -614,8 +654,40 @@ const LOGICON={auth:"shield",import:"upload",review:"check",copy:"copy",settings
 state.manual=loadLS("hd-manual",[]); if(!Array.isArray(state.manual))state.manual=[];
 state.entry=null; state.delArm=null;
 LOGICON.stock="box"; LOGICON.diet="apple";
-const ROLE_L={nurse:"ممرض/ة",diet:"أخصائي/ة تغذية"};
+const ROLES={
+ admin:{l:"مدير النظام",home:"s-home",all:true,routes:null,preview:true,entry:true,users:true,stockAdmin:true,logAll:true,reports:["unit","patient","nurses","track","stock","log"],desc:"كل الصلاحيات: المستخدمون وتوزيع المرضى، الاستيراد، حدود الألوان، المخزن، التقارير، وكل المرضى."},
+ nurse:{l:"ممرض/ة",home:"s-home",all:false,routes:["s-home","s-patients","s-messages","s-report","s-entry","s-track","s-diet","s-stock","s-calc","s-log","s-reports"],preview:true,entry:true,stockAdmin:true,reports:["unit","patient","track","stock","log"],desc:"مرضاه المسندون إليه فقط: النتائج، الرسائل، الإدخال اليدوي، والتتبع. والمخزن كاملاً: الاستهلاك، الأصناف، والاستيراد والتصدير من Excel."},
+ diet:{l:"أخصائي/ة تغذية",home:"s-home",all:true,routes:["s-home","s-patients","s-report","s-diet","s-calc","s-log","s-reports"],preview:true,reports:["unit","patient","log"],desc:"كل المرضى للاطلاع، واعتماد إرشادات التغذية والرد على أسئلة المرضى."}
+};
+const ROLE_L=Object.fromEntries(Object.entries(ROLES).map(([k,v])=>[k,v.l]));
+function usersSeed(){
+  const cids=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>String(900101+i*37)), t=Date.now()-20*864e5;
+  return [
+    {id:"u1",name:"مدير النظام (مثال)",cid:"10000001",emp:"1001",role:"admin",active:true,patients:[],at:t},
+    {id:"u2",name:"سالمة الممرضة (مثال)",cid:"10000002",emp:"2001",role:"nurse",active:true,patients:cids.slice(0,6),at:t},
+    {id:"u3",name:"خالد الممرض (مثال)",cid:"10000003",emp:"2002",role:"nurse",active:true,patients:cids.slice(6),at:t},
+    {id:"u4",name:"أخصائية التغذية (مثال)",cid:"10000004",emp:"3001",role:"diet",active:true,patients:[],at:t}];
+}
+state.users=loadLS("hd-users",null); if(!Array.isArray(state.users)||!state.users.length)state.users=usersSeed();
+state.users.forEach(u=>{ if(!ROLES[u.role])u.role="nurse"; if(!Array.isArray(u.patients))u.patients=[]; });
+const saveUsers=()=>saveLS("hd-users",state.users);
+const curUser=()=>state.user?state.users.find(u=>u.id===state.user.id&&u.active):null;
+if(state.user&&!curUser()){state.user=null;saveLS("hd-user",null);}
+const R=()=>ROLES[state.user&&state.user.role]||ROLES.nurse;
+const allowed=r=>!!r&&(r.startsWith("p-")?!!R().preview:(!R().routes||R().routes.includes(r)));
 const isDiet=()=>!!(state.user&&state.user.role==="diet");
+const canSee=p=>{ if(R().all)return true; const u=curUser(); return !!(u&&u.patients.includes(p.cid)); };
+const visPatients=()=>[...state.patients.values()].filter(canSee);
+const nurseOf=cid=>state.users.find(u=>u.role==="nurse"&&u.patients.includes(cid));
+const myLog=()=>R().logAll?state.log:state.log.filter(e=>e.emp===(state.user||{}).emp);
+state.follow=loadLS("hd-follow",{}); if(!state.follow||typeof state.follow!=="object")state.follow={};
+const saveFollow=()=>saveLS("hd-follow",state.follow);
+const FS={none:["s-na","لم تبدأ"],open:["s-yellow","قيد المتابعة"],done:["s-green","مكتملة"]};
+const FTYPES=["اتصال هاتفي","تثقيف صحي","مراجعة النتائج مع المريض","تحويل للطبيب","تحويل لأخصائية التغذية","متابعة الوصلة (الفستيولا)","أخرى"];
+const followOf=cid=>state.follow[cid]||[];
+const followSt=cid=>{const f=followOf(cid);return f.length?f.at(-1).status:"none";};
+LOGICON.users="badge"; LOGICON.track="check"; LOGICON.report="print";
+const inFrame=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
 const isoDay=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 
 /* ---------- diet knowledge (approved by the dietitian) ---------- */
@@ -811,7 +883,7 @@ function paginate(key,arr,label){
 }
 
 /* ---------- helpers ---------- */
-const curPat=()=>state.patients.get(state.patient);
+const curPat=()=>{ let p=state.patients.get(state.patient); if(!p||!canSee(p)){ p=visPatients().sort(byName)[0]; state.patient=p?p.cid:null; } return p; };
 const curMonth=()=>state.months.find(m=>m.id===state.month);
 function patMonthId(p){ if(p.byMonth[state.month])return state.month; const a=state.months.filter(m=>p.byMonth[m.id]); return a.length?a.at(-1).id:null; }
 const firstName=p=>p.name.replace(/\s*\(مثال\)/,"").split(/\s+/)[0];
@@ -821,7 +893,7 @@ const monthLabel=()=>isAll()?"كل الأشهر":(curMonth()?curMonth().label:""
 const forMonth=()=>isAll()?"كل الأشهر":"شهر "+monthLabel();
 function monthList(){
   const out=[], ms=isAll()?state.months.slice().reverse():state.months.filter(m=>m.id===state.month);
-  ms.forEach(m=>state.patients.forEach(p=>{const r=p.byMonth[m.id]; if(r)out.push({p,rec:r,mid:m.id});}));
+  ms.forEach(m=>visPatients().forEach(p=>{const r=p.byMonth[m.id]; if(r)out.push({p,rec:r,mid:m.id});}));
   return out;
 }
 function rangeBar(ind,v){
@@ -858,7 +930,7 @@ function buildMessage(p,rec,month){
 function copyText(t,ta){ const fb=()=>{ if(ta){ta.focus();ta.select();} toast("حدّد النص وانسخه بـ Ctrl+C"); };
   try{ navigator.clipboard.writeText(t).then(()=>toast("تم النسخ"),fb); }catch(e){fb();} }
 function toast(t){const el=$("#toast");el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,1800);}
-const mod=(href,icon,hue,title,sub,extra="")=>`<a class="mod" href="#${href}" style="--h:var(${hue})"><span class="tile">${ic(icon)}</span><div><h3>${title}</h3><p>${sub}</p></div><div class="foot">${extra||"<span></span>"}<span class="go">${ic("arrow")}</span></div></a>`;
+const mod=(href,icon,hue,title,sub,extra="")=>!allowed(href)?"":`<a class="mod" href="#${href}" style="--h:var(${hue})"><span class="tile">${ic(icon)}</span><div><h3>${title}</h3><p>${sub}</p></div><div class="foot">${extra||"<span></span>"}<span class="go">${ic("arrow")}</span></div></a>`;
 
 /* ---------- routes ---------- */
 const ROUTES={
@@ -880,6 +952,9 @@ const ROUTES={
  "s-stock":{role:"staff",icon:"box",label:"المخزن",title:()=>"المخزن والطلب الأسبوعي"},
  "s-calc":{role:"staff",icon:"calc",label:"حاسبة Kt/V",title:()=>"حاسبة كفاءة الغسيل"},
  "s-settings":{role:"staff",icon:"sliders",label:"حدود الألوان",title:()=>"حدود الإشارة الضوئية"},
+ "s-track":{role:"staff",icon:"check",label:"تتبع المتابعة",title:()=>"تتبع متابعة المرضى"},
+ "s-reports":{role:"staff",icon:"print",label:"التقارير",title:()=>"طباعة التقارير"},
+ "s-users":{role:"staff",icon:"badge",label:"المستخدمون والصلاحيات",title:()=>"المستخدمون والصلاحيات"},
  "s-log":{role:"staff",icon:"list",label:"سجل العمليات",title:()=>"سجل العمليات"}
 };
 let route="s-home";
@@ -1032,7 +1107,7 @@ function kpiRow(list,clickable){
 }
 /* ---------- dashboard charts ---------- */
 function monthStats(mid){
-  const L=mid==="ALL"?[...state.patients.values()].flatMap(p=>Object.values(p.byMonth)):[...state.patients.values()].map(p=>p.byMonth[mid]).filter(Boolean), c={n:L.length,red:0,yellow:0,green:0,L};
+  const L=mid==="ALL"?visPatients().flatMap(p=>Object.values(p.byMonth)):visPatients().map(p=>p.byMonth[mid]).filter(Boolean), c={n:L.length,red:0,yellow:0,green:0,L};
   L.forEach(r=>{const o=overall(r); if(c[o]!=null)c[o]++;});
   ["ktv","hb","k","po4"].forEach(k=>{const i=byKey(k),v=L.filter(r=>valueOf(r,k)!=null); c[k]=v.length?Math.round(v.filter(r=>status(i,valueOf(r,k)).s==="green").length/v.length*100):null;});
   return c;
@@ -1092,7 +1167,7 @@ function ring(done,total){
   return `<svg viewBox="0 0 140 140" width="150" height="150" role="img" aria-label="تمت مراجعة ${done} من ${total}"><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--sunk)" stroke-width="14"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${(p*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/><text x="70" y="76" text-anchor="middle" font-size="28" font-weight="700" fill="var(--ink)" font-family="Readex Pro, sans-serif">${Math.round(p*100)}%</text></svg>`;
 }
 function feed(n){
-  const items=state.log.slice(-n).reverse();
+  const items=myLog().slice(-n).reverse();
   if(!items.length)return `<p class="muted small">لا توجد عمليات بعد.</p>`;
   return `<ul class="feed">${items.map(e=>`<li><span class="lt">${ic(LOGICON[e.type]||"info")}</span><div><b>${esc(e.text)}</b><small>${esc(e.detail||e.who)} · ${relTime(e.t)}</small></div></li>`).join("")}</ul>`;
 }
@@ -1106,7 +1181,7 @@ function vSHome(){
   const u=state.user||{name:""}, hr=new Date().getHours(), greet=hr<12?"صباح الخير":"مساء الخير";
   const today=new Date().toLocaleDateString("ar-OM",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
   return `
-  <section class="welcome"><div><div class="wl-date">${today}</div><h2>${greet}، ${esc(firstWord(u.name))}</h2><p>${all?"لكل الأشهر":"لشهر "+m.label}: <b>${S.red}</b> ${all?"سجلات":"حالات"} تحتاج مراجعة، و<b>${pending}</b> رسائل بانتظار المراجعة.</p></div>
+  <section class="welcome"><div><div class="wl-date">${today} · ${esc(R().l)}${R().all?"":" · مرضاك: "+visPatients().length}</div><h2>${greet}، ${esc(firstWord(u.name))}</h2><p>${all?"لكل الأشهر":"لشهر "+m.label}: <b>${S.red}</b> ${all?"سجلات":"حالات"} تحتاج مراجعة، و<b>${pending}</b> رسائل بانتظار المراجعة.</p></div>
     <div class="wl-actions"><a class="btn-white" href="#s-messages">${ic("msg")} مراجعة الرسائل</a><a class="glass" href="#s-import">${ic("upload")} استيراد ملف</a></div></section>
   <div class="ktiles">
     ${ktile("users","--c2",all?"سجلات شهرية لكل الأشهر":"مرضى لهم نتائج هذا الشهر",S.n,"",dB(S.n,Pv?Pv.n:null,null),mini(stats.map(s=>s.n),"var(--c2)"))}
@@ -1128,8 +1203,12 @@ function vSHome(){
       ${urgent.length?`<div class="ulist">${urgent.map(x=>`<button type="button" class="urow" data-cid="${esc(x.p.cid)}"><b>${esc(x.p.name)}${all?` <span class="muted small">· ${esc(mObj(x.mid).label)}</span>`:""}</b><span class="flagcell">${flagsOf(x.rec).slice(0,3).map(f=>`<span class="pill s-${f.st.s}">${f.i.short} <span class="num">${fmt(f.i,x.rec)}</span></span>`).join("")}</span></button>`).join("")}</div>`:`<p class="muted">لا توجد حالات حمراء هذا الشهر.</p>`}</div>
     <div class="panel stack"><div class="row between"><h3>آخر العمليات</h3><a class="linkbtn" style="color:var(--accent)" href="#s-log">السجل الكامل</a></div>${feed(6)}</div>
   </div>
+  <h2 class="sec-title">طباعة التقارير</h2>
+  <div class="mods">${R().reports.map((k,i)=>`<a class="mod" href="#s-reports" data-rtype="${k}" style="--h:var(--c${(i%7)+1})"><span class="tile">${ic("print")}</span><div><h3>${RT[k]}</h3><p>${RDESC[k]}</p></div><div class="foot"><span class="pill s-na">جاهز للطباعة</span><span class="go">${ic("arrow")}</span></div></a>`).join("")}</div>
   <h2 class="sec-title">الوصول السريع</h2>
   <div class="mods">
+    ${mod("s-users","badge","--c5","المستخدمون والصلاحيات","إضافة الممرضين وتوزيع المرضى عليهم",(()=>{const u=[...state.patients.values()].filter(p=>!nurseOf(p.cid)).length;return `<span class="pill ${u?"s-yellow":"s-green"}">${u?u+" مريض غير موزع":"كل المرضى موزعون"}</span>`;})())}
+    ${mod("s-track","check","--c1","تتبع المتابعة","سجل متابعة كل مريض وحالتها",(()=>{const n=visPatients().filter(p=>{const r=latestRec(p);return r&&overall(r)==="red"&&followSt(p.cid)==="none";}).length;return `<span class="pill ${n?"s-red":"s-green"}">${n?n+" حالات حمراء بلا متابعة":"الحالات متابعة"}</span>`;})())}
     ${mod("s-stock","box","--c4","المخزن والطلب الأسبوعي","خصم الاستهلاك حسب عدد الجلسات وحساب الطلب تلقائياً",(()=>{const l=state.stock.items.filter(it=>coverSt(coverDays(it))!=="green").length;return `<span class="pill ${l?"s-yellow":"s-green"}">${l?l+" أصناف منخفضة":"الأرصدة كافية"}</span>`;})())}
     ${mod("s-diet","apple","--c6","التغذية","إرشادات معتمدة من أخصائية التغذية وأسئلة المرضى",(()=>{const n=state.diet.questions.filter(q=>q.status==="pending").length;return n?`<span class="pill s-yellow">${n} سؤال بانتظار الرد</span>`:`<span class="pill s-green">لا أسئلة معلقة</span>`;})())}
     ${mod("s-entry","edit","--c3","إدخال البيانات يدوياً","إضافة أو تعديل نتائج مريض بدون ملف Excel",`<span class="pill s-na">${state.manual.length} إدخال يدوي</span>`)}
@@ -1153,7 +1232,7 @@ const byName=(a,b)=>a.name.localeCompare(b.name,"ar");
 const entryMonthId=midx=>{const m=state.months.find(x=>x.idx===midx);return m?m.id:null;};
 function entryInit(){
   if(state.entry)return;
-  const first=[...state.patients.values()].sort(byName)[0], cm=curMonth();
+  const first=visPatients().sort(byName)[0], cm=curMonth();
   state.entry={mode:"existing",cid:first?first.cid:"",name:"",newCid:"",midx:cm?cm.idx:new Date().getMonth(),vals:{},edu:{},msg:"",bad:[]};
   entryPrefill();
 }
@@ -1174,7 +1253,7 @@ function fieldStatus(key,v){
 const pillFor=(f,st)=>`<span class="pill s-${st.s}" id="pl-${f}">${st.bad?"قيمة غير صحيحة":st.empty?"لم تُدخل":SLABEL[st.s]}</span>`;
 function vSEntry(){
   entryInit(); const e=state.entry;
-  const pats=[...state.patients.values()].sort(byName), mid=entryMonthId(e.midx), p=state.patients.get(e.cid);
+  const pats=visPatients().sort(byName), mid=entryMonthId(e.midx), p=state.patients.get(e.cid);
   const existing=e.mode==="existing"&&p&&mid&&p.byMonth[mid];
   const selBox=(icon,id,opts)=>`<span class="box soft">${ic(icon)}<select id="${id}">${opts}</select>${ic("chev","chev")}</span>`;
   const list=state.manual.slice().sort((a,b)=>b.t-a.t), pg=paginate("entries",list,"إدخال");
@@ -1221,6 +1300,7 @@ function entrySave(){
   if(!IND.some(i=>valueOf(rec,i.key)!=null)){e.msg="أدخل نتيجة واحدة على الأقل.";render();return;}
   const mm=MONTHS[e.midx], ent={cid,name,midx:e.midx,mcode:mm[0],mlabel:mm[1],rec,t:Date.now(),by:(state.user||{}).name||""};
   const existed=applyEntry(ent);
+  if(!R().all){ const me=curUser(); if(me&&!me.patients.includes(cid)){ me.patients.push(cid); saveUsers(); } }
   state.manual=state.manual.filter(x=>!(x.cid===cid&&x.midx===e.midx)); state.manual.push(ent); saveLS("hd-manual",state.manual);
   logAct("entry",existed?"تحديث نتائج يدوياً":"إدخال نتائج يدوياً",`${name} · ${mm[1]} · الحالة: ${SLABEL[overall(rec)]}`);
   state.month=entryMonthId(e.midx); e.mode="existing"; e.cid=cid; e.name=""; e.newCid="";
@@ -1376,19 +1456,23 @@ function vSStock(){
     <div class="panel stack"><div class="chead"><div><h3>أيام التغطية</h3><p>كم يوماً يكفي الرصيد الحالي (حتى 14 يوماً)</p></div></div>
       <div class="hbars">${rows.slice().sort((a,b)=>a.cd-b.cd).slice(0,8).map(r=>{const s=coverSt(r.cd);return `<div class="hb-row" style="grid-template-columns:minmax(0,1fr) 90px 52px"><span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.it.name)}</span><div class="hb-track"><i style="width:${Math.min(100,(r.cd===Infinity?14:r.cd)/14*100)}%;background:var(--${s==="red"?"bad":s==="yellow"?"warn":"ok"})"></i></div><b class="hb-n small">${cd(r)}</b></div>`;}).join("")}</div></div>
   </div>
+  ${R().stockAdmin?`<div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("upload")}</span>استيراد وتصدير Excel</h3>
+    <p class="small muted">الأعمدة: الصنف، الوحدة، نوع الاستهلاك (حسب عدد المرضى / ثابت)، الكمية، دورة الطلب (1 أو 2 أسبوع)، الرصيد، حجم العبوة. الاستيراد يحدّث الأصناف الموجودة بنفس الاسم ويضيف الجديدة. صدّر الملف أولاً لتستخدمه كقالب.</p>
+    <div class="row"><button type="button" class="btn" id="stExp">${ic("upload")} تصدير إلى Excel</button><button type="button" class="btn ghost" id="stTsv">${ic("copy")} نسخ للصق في Excel</button>
+      <label class="btn ghost" style="cursor:pointer">${ic("box")} استيراد من Excel<input type="file" id="stFile" accept=".xlsx,.xls,.csv" hidden></label></div></div>`:""}
   <div class="panel stack"><div class="row between"><h3 class="sec-h"><span class="lt">${ic("box")}</span>أرصدة المستلزمات</h3><div class="legend"><span><i class="dot s-red"></i>أقل من 3 أيام</span><span><i class="dot s-yellow"></i>أقل من أسبوع</span><span><i class="dot s-green"></i>كافٍ</span></div></div>
     <div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الفئة</th><th>الاستهلاك</th><th>الرصيد</th><th>يكفي لـ</th><th>الطلب المقترح</th><th>استلام</th></tr></thead><tbody>
     ${pg.items.map(r=>{const it=r.it,s=coverSt(r.cd),armed=state.delArm==="st:"+it.id;return `<tr><td><b>${esc(it.name)}</b></td><td><span class="pill ${it.type==="pp"?"s-na":"s-green"}" style="${it.type==="pp"?"":"background:color-mix(in srgb,var(--c3) 14%,transparent);color:var(--c3)"}">${catL(it)}</span></td>
       <td class="small">${fmtQ(it.per)} ${esc(it.unit)} ${it.type==="pp"?"لكل جلسة":"أسبوعياً"}</td><td><b class="num">${fmtQ(it.stock)}</b> <span class="small muted">${esc(it.unit)}</span></td><td><span class="pill s-${s}">${cd(r)}</span></td>
       <td>${r.sg?`<b class="num">${r.sg}</b> <span class="small muted">${esc(it.unit)}</span>`:`<span class="muted small">لا يحتاج</span>`}</td>
-      <td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="box soft" style="height:36px;width:96px;padding-inline:10px"><input id="rc-${it.id}" inputmode="decimal" placeholder="الكمية" aria-label="كمية الاستلام"></span><button type="button" class="btn ghost sm" data-recv="${it.id}">استلام</button><button type="button" class="btn ghost sm del${armed?" armed":""}" data-sdel="${it.id}">${armed?"تأكيد":"حذف"}</button></div></td></tr>`;}).join("")}
+      <td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="box soft" style="height:36px;width:96px;padding-inline:10px"><input id="rc-${it.id}" inputmode="decimal" placeholder="الكمية" aria-label="كمية الاستلام"></span><button type="button" class="btn ghost sm" data-recv="${it.id}">استلام</button>${R().stockAdmin?`<button type="button" class="btn ghost sm del${armed?" armed":""}" data-sdel="${it.id}">${armed?"تأكيد":"حذف"}</button>`:""}</div></td></tr>`;}).join("")}
     </tbody></table></div>${pg.html}</div>
   <div class="dash g-1-1">
     <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("list")}</span>طلب الأسبوع المقترح</h3>
       <p class="small muted">الكمية = احتياج دورة الطلب (أسبوع، أو أسبوعين للأصناف الثابتة) + ${S.settings.safety}% احتياط − الرصيد الحالي، مقرّبة لحجم العبوة.</p>
       <textarea class="msg" id="ordTxt" readonly style="min-height:260px">${esc(orderText())}</textarea>
       <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="stRecvAll">استلام الطلب كاملاً</button><button type="button" class="btn" data-copy="ordTxt" data-who="طلب الأسبوع">${ic("copy")} نسخ الطلب</button></div></div>
-    <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("plus")}</span>إضافة صنف</h3>
+    <div class="panel stack"${R().stockAdmin?"":" hidden"}><h3 class="sec-h"><span class="lt">${ic("plus")}</span>إضافة صنف</h3>
       <div class="egrid"><label class="field">اسم الصنف${fbox("box",`<input id="niN" placeholder="مثال: شاش معقم">`)}</label><label class="field">الوحدة${fbox("list",`<input id="niU" placeholder="قطعة، علبة، لتر">`)}</label>
         <label class="field">نوع الاستهلاك<span class="box soft">${ic("sliders")}<select id="niT"><option value="pp">حسب عدد المرضى (لكل جلسة)</option><option value="fx1">ثابت · يُطلب أسبوعياً</option><option value="fx2">ثابت · يُطلب كل أسبوعين</option></select>${ic("chev","chev")}</span></label>
         <label class="field">الكمية (لكل جلسة أو أسبوعياً)${fbox("hash",`<input id="niP" inputmode="decimal" placeholder="1">`)}</label>
@@ -1402,6 +1486,9 @@ function vSStock(){
 }
 function stockAction(t){
   const S=state.stock, u=(state.user||{}).name||"";
+  if((t.closest("#stAdd")||t.closest("[data-sdel]")||t.closest("#stExp")||t.closest("#stTsv"))&&!R().stockAdmin){toast("لا تملك صلاحية تعديل أصناف المخزن");return true;}
+  if(t.closest("#stExp")){stockExport();return true;}
+  if(t.closest("#stTsv")){copyText([STOCK_HEAD,...stockRows()].map(r=>r.join("\t")).join("\n"),null);logAct("stock","نسخ جدول المخزن","");return true;}
   if(t.closest("#stApply")){ const date=$("#stDate").value, n=parseInt(toLatin($("#stSess").value),10);
     if(!date||!(n>=0&&n<=2000)){state.stMsg="أدخل التاريخ وعدد الجلسات بشكل صحيح.";render();return true;}
     if(S.days.some(d=>d.date===date)){state.stMsg="تم تسجيل هذا اليوم مسبقاً.";render();return true;}
@@ -1418,8 +1505,232 @@ function stockAction(t){
     const it=S.items.find(x=>x.id===sd.dataset.sdel); S.items=S.items.filter(x=>x!==it); state.delArm=null; saveStock(); logAct("stock","حذف صنف من المخزن",it?it.name:""); render(); return true; }
   return false;
 }
+/* ---------- users & assignment (admin) ---------- */
+function vSUsers(){
+  const U=state.users, f=state.uform||{}, ed=f.id?U.find(u=>u.id===f.id):null, me=curUser();
+  const allP=[...state.patients.values()].sort(byName), unassigned=allP.filter(p=>!nurseOf(p.cid));
+  const nurses=U.filter(u=>u.role==="nurse");
+  if(!nurses.some(n=>n.id===state.assignNurse))state.assignNurse=nurses[0]?nurses[0].id:null;
+  const selN=nurses.find(n=>n.id===state.assignNurse);
+  const sel=(id,opts)=>`<span class="box soft">${ic("badge")}<select id="${id}">${opts}</select>${ic("chev","chev")}</span>`;
+  const pg=paginate("users",U.slice().sort((a,b)=>a.role.localeCompare(b.role)||a.name.localeCompare(b.name,"ar")),"مستخدم");
+  return `<div class="ktiles">
+    ${ktile("users","--c2","المستخدمون",U.length,"",`<span class="delta flat">${Object.keys(ROLES).map(k=>U.filter(u=>u.role===k).length+" "+ROLES[k].l).join(" · ")}</span>`,"")}
+    ${ktile("badge","--c1","ممرضون نشطون",nurses.filter(n=>n.active).length,"",`<span class="delta flat">متوسط ${nurses.length?Math.round(allP.length/nurses.length):0} مريض لكل ممرض</span>`,"")}
+    ${ktile("alert","--c5","مرضى غير موزعين",unassigned.length,"",`<span class="delta ${unassigned.length?"bad":"good"}">${unassigned.length?"يحتاجون ممرضاً مسؤولاً":"كل المرضى موزعون"}</span>`,"")}
+    ${ktile("shield","--c4","حسابات موقوفة",U.filter(u=>!u.active).length,"",`<span class="delta flat">لا تستطيع الدخول</span>`,"")}
+  </div>
+  <div class="dash g-2-1">
+    <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("users")}</span>المستخدمون</h3>
+      <div class="table-wrap"><table><thead><tr><th>المستخدم</th><th>الدور</th><th>الرقم الوظيفي</th><th>المرضى</th><th>الحالة</th><th></th></tr></thead><tbody>
+      ${pg.items.map(u=>{const self=me&&me.id===u.id, armed=state.delArm==="u:"+u.id;return `<tr><td><b>${esc(u.name)}</b>${self?' <span class="pill s-na">أنت</span>':""}<div class="small muted num">${esc(u.cid)}</div></td>
+        <td><span class="pill role-${u.role}">${esc(ROLE_L[u.role])}</span></td><td class="num">${esc(u.emp)}</td><td>${u.role==="nurse"?`<b class="num">${u.patients.length}</b>`:`<span class="small muted">${ROLES[u.role].all?"كل المرضى":"—"}</span>`}</td>
+        <td><label class="switch light"><input type="checkbox" role="switch" data-uact="${u.id}"${u.active?" checked":""}${self?" disabled":""}><span class="track"></span>${u.active?"نشط":"موقوف"}</label></td>
+        <td><div class="row" style="gap:6px;flex-wrap:nowrap"><button type="button" class="btn ghost sm" data-uedit="${u.id}">تعديل</button>${self?"":`<button type="button" class="btn ghost sm del${armed?" armed":""}" data-udel="${u.id}">${armed?"تأكيد الحذف":"حذف"}</button>`}</div></td></tr>`;}).join("")}
+      </tbody></table></div>${pg.html}</div>
+    <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic(ed?"edit":"plus")}</span>${ed?"تعديل مستخدم":"إضافة مستخدم"}</h3>
+      <label class="field">الاسم${fbox("users",`<input id="uN" value="${esc(ed?ed.name:"")}" placeholder="الاسم الثلاثي">`)}</label>
+      <label class="field">الرقم المدني${fbox("idcard",`<input id="uC" inputmode="numeric" value="${esc(ed?ed.cid:"")}" placeholder="أرقام فقط">`)}</label>
+      <label class="field">الرقم الوظيفي${fbox("badge",`<input id="uE" inputmode="numeric" value="${esc(ed?ed.emp:"")}" placeholder="أرقام فقط">`)}</label>
+      <label class="field">الدور والصلاحية${sel("uR",Object.entries(ROLES).map(([k,v])=>`<option value="${k}"${(ed?ed.role:"nurse")===k?" selected":""}>${v.l}</option>`).join(""))}</label>
+      <label class="switch light"><input type="checkbox" role="switch" id="uA"${!ed||ed.active?" checked":""}><span class="track"></span>الحساب نشط ويستطيع الدخول</label>
+      <span class="err" role="alert">${esc(state.umsg||"")}</span>
+      <div class="row" style="justify-content:flex-end">${ed?`<button type="button" class="btn ghost" id="uCancel">إلغاء</button>`:""}<button type="button" class="btn" id="uSave">${ic("check")} ${ed?"حفظ التعديل":"إضافة المستخدم"}</button></div>
+      <h3 style="margin-top:6px">الأدوار والصلاحيات</h3>
+      <ul class="clean small">${Object.values(ROLES).map(r=>`<li><b>${r.l}:</b> ${r.desc}</li>`).join("")}</ul></div>
+  </div>
+  <div class="panel stack"><div class="row between"><h3 class="sec-h"><span class="lt">${ic("list")}</span>توزيع المرضى على الممرضين</h3><button type="button" class="btn ghost" id="asAuto">${ic("users")} توزيع غير الموزعين بالتساوي</button></div>
+    <p class="small muted">كل مريض له ممرض مسؤول واحد. اختر الممرض ثم ضع علامة على مرضاه؛ إذا كان المريض عند ممرض آخر يُنقل منه. الممرض يرى مرضاه فقط في كل الشاشات.</p>
+    <div class="row">${nurses.map(n=>`<span class="pill ${n.id===state.assignNurse?"s-green":"s-na"}">${esc(firstWord(n.name))}: ${n.patients.length}</span>`).join("")}<span class="pill ${unassigned.length?"s-yellow":"s-na"}">غير موزع: ${unassigned.length}</span></div>
+    ${nurses.length?`<label class="field" style="max-width:340px">الممرض${sel("asN",nurses.map(n=>`<option value="${n.id}"${n.id===state.assignNurse?" selected":""}>${esc(n.name)}${n.active?"":" (موقوف)"}</option>`).join(""))}</label>
+    <div class="assign">${allP.map(p=>{const cur=nurseOf(p.cid), mine=selN&&selN.patients.includes(p.cid), rec=latestRec(p), o=rec?overall(rec):"na";
+      return `<label class="arow${mine?" on":""}"><input type="checkbox" data-asg="${esc(p.cid)}"${mine?" checked":""}><span class="dot s-${o}"></span><span class="an"><b>${esc(p.name)}</b><span class="small muted num">${esc(p.cid)}</span></span>${cur&&!mine?`<span class="pill s-na small">عند ${esc(firstWord(cur.name))}</span>`:!cur?`<span class="pill s-yellow small">غير موزع</span>`:""}</label>`;}).join("")}</div>`:`<p class="muted">أضف ممرضاً أولاً.</p>`}
+  </div>`;
+}
+function usersAction(t){
+  if(!R().users)return false;
+  const U=state.users, me=curUser();
+  if(t.closest("#uSave")){
+    const id=(state.uform||{}).id, name=$("#uN").value.trim().replace(/\s+/g," "), cid=toLatin($("#uC").value), emp=toLatin($("#uE").value), role=$("#uR").value, active=$("#uA").checked;
+    let err="";
+    if(name.length<3)err="اكتب اسم المستخدم.";
+    else if(!/^\d{5,10}$/.test(cid))err="الرقم المدني من 5 إلى 10 أرقام.";
+    else if(!/^\d{3,10}$/.test(emp))err="الرقم الوظيفي من 3 إلى 10 أرقام.";
+    else if(U.some(u=>u.id!==id&&u.cid===cid))err="الرقم المدني مسجّل لمستخدم آخر.";
+    else if(U.some(u=>u.id!==id&&u.emp===emp))err="الرقم الوظيفي مسجّل لمستخدم آخر.";
+    else if(id&&me&&id===me.id&&(role!=="admin"||!active))err="لا يمكنك إيقاف حسابك أو تغيير صلاحيتك كمدير.";
+    if(err){state.umsg=err;render();return true;}
+    if(id){ const u=U.find(x=>x.id===id), was=u.role; Object.assign(u,{name,cid,emp,role,active}); if(role!=="nurse")u.patients=[];
+      if(me&&u.id===me.id){state.user.name=name;saveLS("hd-user",state.user);renderUser();}
+      logAct("users","تعديل مستخدم",`${name} · ${ROLE_L[role]}${was!==role?" (كان "+ROLE_L[was]+")":""}${active?"":" · موقوف"}`); }
+    else { U.push({id:"u"+Date.now(),name,cid,emp,role,active,patients:[],at:Date.now()}); logAct("users","إضافة مستخدم",`${name} · ${ROLE_L[role]}`); }
+    state.uform=null; state.umsg=""; saveUsers(); render(); toast("تم حفظ المستخدم"); return true; }
+  if(t.closest("#uCancel")){state.uform=null;state.umsg="";render();return true;}
+  const ue=t.closest("[data-uedit]"); if(ue){state.uform={id:ue.dataset.uedit};state.umsg="";render();const f=$("#uN");if(f){f.focus();f.scrollIntoView({block:"center"});}return true;}
+  const ud=t.closest("[data-udel]"); if(ud){ const id=ud.dataset.udel; if(me&&id===me.id){toast("لا يمكنك حذف حسابك");return true;}
+    const key="u:"+id; if(state.delArm!==key){state.delArm=key;render();return true;}
+    const u=U.find(x=>x.id===id); state.users=U.filter(x=>x.id!==id); state.delArm=null; saveUsers(); logAct("users","حذف مستخدم",u?u.name:""); render(); return true; }
+  if(t.closest("#asAuto")){ const ns=U.filter(u=>u.role==="nurse"&&u.active); if(!ns.length){toast("لا يوجد ممرضون نشطون");return true;}
+    const un=[...state.patients.values()].filter(p=>!nurseOf(p.cid)).sort(byName);
+    un.forEach(p=>{ ns.slice().sort((a,b)=>a.patients.length-b.patients.length)[0].patients.push(p.cid); });
+    saveUsers(); if(un.length)logAct("users","توزيع تلقائي للمرضى",`${un.length} مريض على ${ns.length} ممرضين`); render(); toast(un.length?`تم توزيع ${un.length} مريض`:"كل المرضى موزعون"); return true; }
+  return false;
+}
+
+/* ---------- follow-up tracking ---------- */
+function vSTrack(){
+  const adm=!!R().users, nurses=state.users.filter(u=>u.role==="nurse"), fN=adm?(state.trackNurse||"all"):"all";
+  const pats=visPatients().sort(byName).filter(p=>fN==="all"||(fN==="none"?!nurseOf(p.cid):(nurseOf(p.cid)||{}).id===fN));
+  const rows=pats.map(p=>{const rec=latestRec(p), f=followOf(p.cid);return {p,rec,o:rec?overall(rec):"na",fs:followSt(p.cid),last:f.at(-1)};})
+    .sort((a,b)=>RANK[b.o]-RANK[a.o]||(a.fs==="done")-(b.fs==="done"));
+  const since=Date.now()-30*864e5, cnt=k=>rows.filter(r=>r.fs===k).length, redNo=rows.filter(r=>r.o==="red"&&r.fs==="none").length;
+  const pg=paginate("track",rows,"مريض"), sp=state.trackSel&&state.patients.get(state.trackSel);
+  return `<div class="ktiles">
+    ${ktile("users","--c2","مرضى تحت المتابعة",rows.length,"",`<span class="delta flat">${adm?"كل الممرضين":"مرضاك فقط"}</span>`,"")}
+    ${ktile("clock","--c4","قيد المتابعة",cnt("open"),"",`<span class="delta flat">مكتملة: ${cnt("done")}</span>`,"")}
+    ${ktile("alert","--c5","حالات حمراء بدون متابعة",redNo,"",`<span class="delta ${redNo?"bad":"good"}">${redNo?"تحتاج إجراء":"كل الحالات متابعة"}</span>`,"")}
+    ${ktile("check","--c1","متابعات آخر 30 يوماً",rows.reduce((a,r)=>a+followOf(r.p.cid).filter(f=>f.t>=since).length,0),"",`<span class="delta flat">مسجّلة بأسماء الممرضين</span>`,"")}
+  </div>
+  ${adm?`<div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("badge")}</span>أداء الممرضين</h3><div class="table-wrap"><table><thead><tr><th>الممرض</th><th>المرضى</th><th>حالات حمراء</th><th>رسائل تمت مراجعتها</th><th>متابعات (30 يوماً)</th><th>آخر نشاط</th></tr></thead><tbody>
+    ${nurseStats().map(x=>`<tr><td><b>${esc(x.n.name)}</b>${x.n.active?"":' <span class="pill s-red">موقوف</span>'}</td><td class="num">${x.count}</td><td><span class="pill ${x.red?"s-red":"s-green"}">${x.red}</span></td><td class="num">${x.rev} من ${x.ng}</td><td class="num">${x.fu}</td><td class="small">${x.last?relTime(x.last):"—"}</td></tr>`).join("")||`<tr><td colspan="6" class="muted">لا يوجد ممرضون.</td></tr>`}
+    </tbody></table></div></div>`:""}
+  <div class="panel stack"><div class="row between"><h3 class="sec-h"><span class="lt">${ic("check")}</span>متابعة المرضى</h3>
+    ${adm?`<label class="field" style="min-width:220px">الممرض<span class="box soft">${ic("badge")}<select id="trkN"><option value="all">كل الممرضين</option>${nurses.map(n=>`<option value="${n.id}"${fN===n.id?" selected":""}>${esc(n.name)}</option>`).join("")}<option value="none"${fN==="none"?" selected":""}>غير موزع</option></select>${ic("chev","chev")}</span></label>`:""}</div>
+    <div class="table-wrap"><table><thead><tr><th>المريض</th>${adm?"<th>الممرض المسؤول</th>":""}<th>آخر نتيجة</th><th>حالة المتابعة</th><th>آخر إجراء</th><th></th></tr></thead><tbody>
+    ${pg.items.map(r=>`<tr${state.trackSel===r.p.cid?' class="sel"':""}><td><b>${esc(r.p.name)}</b><div class="small muted num">${esc(r.p.cid)}</div></td>${adm?`<td class="small">${esc((nurseOf(r.p.cid)||{}).name||"غير موزع")}</td>`:""}
+      <td><span class="pill s-${r.o}"><span class="dot s-${r.o}"></span>${SLABEL[r.o]}</span></td><td><span class="pill ${FS[r.fs][0]}">${FS[r.fs][1]}</span></td>
+      <td class="small">${r.last?`${esc(r.last.type)} · ${relTime(r.last.t)}<div class="muted">${esc(r.last.by)}</div>`:'<span class="muted">—</span>'}</td>
+      <td><button type="button" class="btn ghost sm" data-trk="${esc(r.p.cid)}">${ic("edit")} متابعة</button></td></tr>`).join("")||`<tr><td colspan="6" class="muted">لا يوجد مرضى.</td></tr>`}
+    </tbody></table></div>${pg.html}</div>
+  ${sp?(()=>{const f=followOf(sp.cid).slice().reverse(), rec=latestRec(sp), fl=rec?flagsOf(rec):[];
+    return `<div class="panel stack" id="trkPanel"><div class="row between"><h3 class="sec-h"><span class="lt">${ic("users")}</span>متابعة: ${esc(sp.name)}</h3><button type="button" class="btn ghost sm" id="trkClose">إغلاق</button></div>
+    <div class="flagcell">${fl.map(x=>`<span class="pill s-${x.st.s}">${x.i.short} <span class="num">${fmt(x.i,rec)}</span></span>`).join("")||'<span class="pill s-green">كل النتائج ضمن المعدل</span>'}</div>
+    <div class="egrid"><label class="field">نوع الإجراء<span class="box soft">${ic("list")}<select id="fT">${FTYPES.map(x=>`<option>${x}</option>`).join("")}</select>${ic("chev","chev")}</span></label>
+      <label class="field">حالة المتابعة<span class="box soft">${ic("check")}<select id="fS"><option value="open">قيد المتابعة</option><option value="done">مكتملة</option></select>${ic("chev","chev")}</span></label></div>
+    <textarea class="msg" id="fNote" style="min-height:90px" placeholder="ملاحظة المتابعة: ماذا تم، وما الخطوة التالية…"></textarea>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="fAdd">${ic("check")} تسجيل المتابعة</button></div>
+    <h3>سجل المتابعة</h3>
+    ${f.length?`<ul class="feed">${f.map(x=>`<li><span class="lt">${ic(x.status==="done"?"check":"clock")}</span><div><b>${esc(x.type)} · <span class="pill ${FS[x.status][0]}">${FS[x.status][1]}</span></b><div style="white-space:pre-line">${esc(x.note)}</div><small>${esc(x.by)} · ${fmtTime(x.t)}</small></div></li>`).join("")}</ul>`:'<p class="muted small">لا توجد متابعات مسجلة بعد.</p>'}</div>`;})():""}`;
+}
+function nurseStats(){
+  const since=Date.now()-30*864e5, mid=state.months.at(-1)?state.months.at(-1).id:null;
+  return state.users.filter(u=>u.role==="nurse").map(n=>{
+    const ps=n.patients.map(c=>state.patients.get(c)).filter(Boolean), recs=ps.map(p=>({p,rec:latestRec(p)})).filter(x=>x.rec);
+    const ng=recs.filter(x=>overall(x.rec)!=="green"), lastLog=state.log.filter(e=>e.emp===n.emp).at(-1);
+    return {n,count:ps.length,red:recs.filter(x=>overall(x.rec)==="red").length,ng:ng.length,rev:ng.filter(x=>state.reviewed[mid+":"+x.p.cid]).length,
+      fu:Object.values(state.follow).flat().filter(f=>f.emp===n.emp&&f.t>=since).length,last:lastLog?lastLog.t:null};
+  });
+}
+function trackAction(t){
+  const tk=t.closest("[data-trk]"); if(tk){state.trackSel=tk.dataset.trk;render();const pn=$("#trkPanel");if(pn)pn.scrollIntoView({block:"start",behavior:"smooth"});return true;}
+  if(t.closest("#trkClose")){state.trackSel=null;render();return true;}
+  if(t.closest("#fAdd")){ const cid=state.trackSel, p=state.patients.get(cid); if(!p||!canSee(p)){toast("لا تملك صلاحية متابعة هذا المريض");return true;}
+    const note=$("#fNote").value.trim(); if(note.length<3){toast("اكتب ملاحظة المتابعة");return true;}
+    const u=curUser()||{}, type=$("#fT").value; (state.follow[cid]=state.follow[cid]||[]).push({t:Date.now(),by:u.name,emp:u.emp,type,status:$("#fS").value,note});
+    saveFollow(); logAct("track","تسجيل متابعة مريض",`${p.name} · ${type}`); render(); toast("تم تسجيل المتابعة"); return true; }
+  return false;
+}
+
+/* ---------- reports ---------- */
+const RT={unit:"تقرير الوحدة الشهري",patient:"تقرير مريض",nurses:"أداء الممرضين",track:"تقرير المتابعة",stock:"تقرير المخزن والطلب الأسبوعي",log:"سجل العمليات"};
+const RDESC={unit:"ملخص الحالات والمؤشرات للفترة",patient:"نتائج مريض عبر الأشهر ومتابعته",nurses:"توزيع المرضى ومتابعات كل ممرض",track:"حالة متابعة المرضى",stock:"الأرصدة والطلب المقترح",log:"العمليات المسجلة على المنصة"};
+const tdS=(i,r)=>{const s=status(i,valueOf(r,i.key)).s;return `<td class="rp-${s}">${fmt(i,r)}</td>`;};
+function repUnit(){
+  const list=monthList(), S=monthStats(state.month), red=list.filter(x=>overall(x.rec)==="red");
+  const rows=IND.map(i=>{let g=0,y=0,r=0; S.L.forEach(rec=>{const s=status(i,valueOf(rec,i.key)).s; if(s==="green")g++; else if(s==="yellow")y++; else if(s==="red")r++;}); const n=g+y+r;
+    return `<tr><td>${i.ar} (${i.short})</td><td>${g}</td><td>${y}</td><td>${r}</td><td>${n?Math.round(g/n*100):0}%</td></tr>`;}).join("");
+  return `<h3>الملخص</h3><table class="rp-kv"><tr><th>عدد ${isAll()?"السجلات":"المرضى"}</th><td>${S.n}</td><th>يحتاج مراجعة</th><td>${S.red}</td></tr><tr><th>يحتاج انتباه</th><td>${S.yellow}</td><th>ضمن المعدل</th><td>${S.green}</td></tr><tr><th>Kt/V ضمن المطلوب</th><td>${S.ktv??"—"}%</td><th>Hb ضمن المعدل</th><td>${S.hb??"—"}%</td></tr></table>
+  <h3>توزيع المؤشرات</h3><table><thead><tr><th>المؤشر</th><th>ضمن المعدل</th><th>انتباه</th><th>مراجعة</th><th>نسبة الالتزام</th></tr></thead><tbody>${rows}</tbody></table>
+  <h3>حالات تحتاج مراجعة (${red.length})</h3>${red.length?`<table><thead><tr><th>المريض</th><th>الرقم المدني</th>${isAll()?"<th>الشهر</th>":""}<th>الممرض المسؤول</th><th>المؤشرات خارج المعدل</th></tr></thead><tbody>${red.map(x=>`<tr><td>${esc(x.p.name)}</td><td>${esc(x.p.cid)}</td>${isAll()?`<td>${esc(mObj(x.mid).label)}</td>`:""}<td>${esc((nurseOf(x.p.cid)||{}).name||"غير موزع")}</td><td>${flagsOf(x.rec).map(f=>`${f.i.short} ${fmt(f.i,x.rec)}`).join("، ")}</td></tr>`).join("")}</tbody></table>`:"<p>لا توجد حالات.</p>"}`;
+}
+function repPatient(){
+  const pats=visPatients().sort(byName), cand=state.patients.get(state.rpPat), p=cand&&canSee(cand)?cand:pats[0]; if(!p)return "<p>لا يوجد مرضى.</p>"; state.rpPat=p.cid;
+  const ms=state.months.filter(m=>p.byMonth[m.id]).slice().reverse(), last=p.byMonth[ms[0].id], fl=flagsOf(last), fu=followOf(p.cid).slice().reverse();
+  return `<table class="rp-kv"><tr><th>المريض</th><td>${esc(p.name)}</td><th>الرقم المدني</th><td>${esc(p.cid)}</td></tr><tr><th>الممرض المسؤول</th><td>${esc((nurseOf(p.cid)||{}).name||"غير موزع")}</td><th>الحالة في ${ms[0].label}</th><td>${SLABEL[overall(last)]}</td></tr></table>
+  <h3>النتائج عبر الأشهر</h3><table><thead><tr><th>المؤشر</th><th>المطلوب</th>${ms.map(m=>`<th>${m.label}</th>`).join("")}</tr></thead><tbody>${IND.map(i=>`<tr><td>${i.ar} (${i.short})</td><td>${targetText(i).replace(/^المعدل المطلوب |^المطلوب /,"")}</td>${ms.map(m=>tdS(i,p.byMonth[m.id])).join("")}</tr>`).join("")}</tbody></table>
+  <h3>ما يحتاج متابعة</h3>${fl.length?`<ul>${fl.map(f=>`<li><b>${f.i.ar}:</b> ${fmt(f.i,last)} ${f.i.unit} — ${SLABEL[f.st.s]}. ${esc(adv(f.i.key,f.st.dir))}</li>`).join("")}</ul>`:"<p>كل النتائج ضمن المعدل.</p>"}
+  <h3>سجل المتابعة</h3>${fu.length?`<table><thead><tr><th>التاريخ</th><th>الإجراء</th><th>الحالة</th><th>الملاحظة</th><th>بواسطة</th></tr></thead><tbody>${fu.map(f=>`<tr><td>${fmtTime(f.t)}</td><td>${esc(f.type)}</td><td>${FS[f.status][1]}</td><td>${esc(f.note)}</td><td>${esc(f.by)}</td></tr>`).join("")}</tbody></table>`:"<p>لا توجد متابعات مسجلة.</p>"}`;
+}
+function repNurses(){
+  return `<table><thead><tr><th>الممرض</th><th>الرقم الوظيفي</th><th>عدد المرضى</th><th>حالات حمراء</th><th>رسائل تمت مراجعتها</th><th>متابعات آخر 30 يوماً</th><th>آخر نشاط</th></tr></thead><tbody>${nurseStats().map(x=>`<tr><td>${esc(x.n.name)}</td><td>${esc(x.n.emp)}</td><td>${x.count}</td><td>${x.red}</td><td>${x.rev} من ${x.ng}</td><td>${x.fu}</td><td>${x.last?fmtTime(x.last):"—"}</td></tr>`).join("")}</tbody></table>
+  <h3>المرضى غير الموزعين</h3><p>${[...state.patients.values()].filter(p=>!nurseOf(p.cid)).map(p=>esc(p.name)).join("، ")||"لا يوجد."}</p>`;
+}
+function repTrack(){
+  const rows=visPatients().sort(byName).map(p=>{const rec=latestRec(p),l=followOf(p.cid).at(-1);return `<tr><td>${esc(p.name)}</td><td>${esc((nurseOf(p.cid)||{}).name||"غير موزع")}</td><td class="rp-${rec?overall(rec):"na"}">${rec?SLABEL[overall(rec)]:"—"}</td><td>${FS[followSt(p.cid)][1]}</td><td>${l?`${esc(l.type)} · ${fmtTime(l.t)} · ${esc(l.by)}`:"—"}</td><td>${l?esc(l.note):""}</td></tr>`;}).join("");
+  return `<table><thead><tr><th>المريض</th><th>الممرض المسؤول</th><th>آخر نتيجة</th><th>حالة المتابعة</th><th>آخر إجراء</th><th>الملاحظة</th></tr></thead><tbody>${rows||'<tr><td colspan="6">لا يوجد مرضى.</td></tr>'}</tbody></table>`;
+}
+function repStock(){
+  const rows=state.stock.items.map(it=>({it,cd:coverDays(it),sg:suggest(it)})).sort((a,b)=>a.cd-b.cd);
+  return `<table class="rp-kv"><tr><th>متوسط الجلسات اليومية</th><td>${avgDaily().toFixed(1)}</td><th>أصناف منخفضة</th><td>${rows.filter(r=>coverSt(r.cd)!=="green").length}</td></tr></table>
+  <h3>الأرصدة</h3><table><thead><tr><th>الصنف</th><th>الفئة</th><th>الاستهلاك</th><th>الرصيد</th><th>يكفي لـ</th><th>الطلب المقترح</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.it.name)}</td><td>${catL(r.it)}</td><td>${fmtQ(r.it.per)} ${esc(r.it.unit)} ${r.it.type==="pp"?"لكل جلسة":"أسبوعياً"}</td><td>${fmtQ(r.it.stock)} ${esc(r.it.unit)}</td><td class="rp-${coverSt(r.cd)}">${r.cd===Infinity?"—":Math.floor(r.cd)+" يوم"}</td><td>${r.sg?r.sg+" "+esc(r.it.unit):"لا يحتاج"}</td></tr>`).join("")}</tbody></table>
+  <h3>نص الطلب الأسبوعي</h3><pre>${esc(orderText())}</pre>`;
+}
+function repLog(){
+  const L=myLog().slice(-150).reverse();
+  return `<table><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>${L.map(e=>`<tr><td>${fmtTime(e.t)}</td><td>${esc(e.who)}</td><td>${esc(e.text)}</td><td>${esc(e.detail)}</td></tr>`).join("")||'<tr><td colspan="4">لا توجد عمليات.</td></tr>'}</tbody></table>${myLog().length>150?"<p>يعرض التقرير آخر 150 عملية.</p>":""}`;
+}
+function vSReports(){
+  const types=R().reports; if(!types.includes(state.rtype))state.rtype=types[0]; const t=state.rtype, u=curUser()||{};
+  const body={unit:repUnit,patient:repPatient,nurses:repNurses,track:repTrack,stock:repStock,log:repLog}[t]();
+  const period=t==="patient"?"كل الأشهر":(t==="unit"?forMonth():"حتى "+new Date().toLocaleDateString("ar-OM"));
+  return `<div class="toggles light" role="group" aria-label="نوع التقرير">${types.map(k=>`<button type="button" data-rtype="${k}" aria-pressed="${k===t}">${RT[k]}</button>`).join("")}</div>
+  <div class="row between">${t==="patient"?`<label class="field" style="min-width:260px">المريض<span class="box soft">${ic("users")}<select id="rpPat">${visPatients().sort(byName).map(p=>`<option value="${esc(p.cid)}"${p.cid===state.rpPat?" selected":""}>${esc(p.name)}</option>`).join("")}</select>${ic("chev","chev")}</span></label>`:`<p class="small muted">${t==="unit"?"اختر الشهر من الأعلى لتغيير فترة التقرير.":"معاينة التقرير كما سيُطبع."}</p>`}
+    <button type="button" class="btn" id="rpPrint">${ic("print")} طباعة / حفظ PDF</button></div>
+  ${inFrame?`<div class="focus s-yellow"><span class="tile">${ic("info")}</span><p>الطباعة لا تعمل داخل معاينة Claude. افتح المنصة من رابط GitHub (icv-om.github.io/kilya-dialysis-portal) لطباعة التقرير أو حفظه PDF.</p></div>`:""}
+  <article id="printArea" class="report">
+    <header class="rp-head"><div class="rp-brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#2AA3B8" stroke-width="3" stroke-dasharray="72 28" stroke-linecap="round"/><path d="M20 10c-3.4 4.3-5.6 7.5-5.6 10.2a5.6 5.6 0 0 0 11.2 0c0-2.7-2.2-5.9-5.6-10.2z" fill="#525FA6"/></svg><div><b>كِلية</b><span>وحدة الغسيل الكلوي</span></div></div>
+      <div class="rp-meta"><div>تاريخ الطباعة: ${new Date().toLocaleDateString("ar-OM",{day:"numeric",month:"long",year:"numeric"})}</div><div>الفترة: ${esc(period)}</div><div>أعدّه: ${esc(u.name||"")} (${esc(ROLE_L[u.role]||"")})</div></div></header>
+    <h2 class="rp-title">${RT[t]}</h2>
+    ${body}
+    <footer class="rp-sign"><div>الإعداد: ${esc(u.name||"")}<span>التوقيع: ............................</span></div><div>اعتماد رئيس القسم<span>التوقيع: ............................</span></div></footer>
+    <p class="rp-foot">نموذج أولي — البيانات للعرض فقط. صفحة مولّدة من منصة كِلية.</p>
+  </article>`;
+}
+function reportAction(t){
+  const rt=t.closest("[data-rtype]"); if(rt){ state.rtype=rt.dataset.rtype; if(rt.tagName!=="A"){render();return true;} return false; }
+  if(t.closest("#rpPrint")){ logAct("report","طباعة تقرير",RT[state.rtype]||""); if(inFrame)toast("الطباعة متاحة من رابط GitHub للمنصة"); try{window.print();}catch(e){} return true; }
+  return false;
+}
+
+/* ---------- store: Excel import/export ---------- */
+const STOCK_HEAD=["الصنف","الوحدة","نوع الاستهلاك","الكمية","دورة الطلب (أسابيع)","الرصيد","حجم العبوة"];
+const stockRows=()=>state.stock.items.map(it=>[it.name,it.unit,it.type==="pp"?"حسب عدد المرضى (لكل جلسة)":"ثابت (أسبوعياً)",it.per,it.type==="pp"?1:it.cycle,+fmtQ(it.stock),it.pack]);
+function stockExport(){
+  if(typeof XLSX==="undefined"){toast("تعذر تحميل مكتبة Excel");return;}
+  const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet([STOCK_HEAD,...stockRows()]);
+  ws["!cols"]=[{wch:36},{wch:10},{wch:26},{wch:10},{wch:18},{wch:10},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws,"الأصناف");
+  const ord=state.stock.items.map(it=>[it.name,it.unit,+fmtQ(it.stock),coverDays(it)===Infinity?"":Math.floor(coverDays(it)),suggest(it)]);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([["الصنف","الوحدة","الرصيد","يكفي لـ (يوم)","الطلب المقترح"],...ord]),"طلب الأسبوع");
+  wb.Workbook={Views:[{RTL:true}]};
+  try{ XLSX.writeFile(wb,`kilya-stock-${isoDay(new Date())}.xlsx`); }catch(e){}
+  logAct("stock","تصدير المخزن إلى Excel",`${state.stock.items.length} صنف`);
+  if(inFrame)toast("التنزيل لا يعمل داخل معاينة Claude؛ استخدم «نسخ للصق في Excel» أو رابط GitHub");
+}
+function stockImport(file){
+  if(typeof XLSX==="undefined"){toast("تعذر تحميل مكتبة Excel");return;}
+  const rd=new FileReader();
+  rd.onload=e=>{ try{
+    const wb=XLSX.read(new Uint8Array(e.target.result),{type:"array"}), rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:"",raw:true});
+    const hi=rows.findIndex(r=>r.some(c=>/الصنف|item|name/i.test(String(c)))); if(hi<0)throw new Error("لم يُعثر على عمود «الصنف»");
+    const H=rows[hi].map(c=>String(c).trim()), col=re=>H.findIndex(h=>re.test(h));
+    const cN=col(/الصنف|item|name/i), cU=col(/الوحد|unit/i), cT=col(/نوع|type/i), cP=col(/الكمي|qty|per/i), cC=col(/دور|cycle/i), cS=col(/الرصيد|stock|balance/i), cK=col(/العبو|pack/i);
+    let added=0, upd=0; const S=state.stock;
+    rows.slice(hi+1).forEach(r=>{
+      const name=String(r[cN]||"").trim(); if(!name)return;
+      const num=i=>{if(i<0)return null; const v=parseFloat(toLatin(String(r[i]))); return isNaN(v)?null:v;};
+      const tTxt=cT<0?"":String(r[cT]), type=/ثابت|fixed|fx/i.test(tTxt)?"fx":(tTxt.trim()?"pp":null);
+      const unit=cU>=0&&String(r[cU]).trim()?String(r[cU]).trim():null, per=num(cP), cyc=num(cC), st=num(cS), pk=num(cK);
+      let it=S.items.find(x=>normAr(x.name)===normAr(name));
+      if(it){ if(unit)it.unit=unit; if(type)it.type=type; if(per>0)it.per=per; if(cyc>0)it.cycle=cyc>=2?2:1; if(st!=null)it.stock=st; if(pk>0)it.pack=Math.round(pk); upd++; }
+      else if(per>0){ S.items.push({id:"s"+Date.now()+"_"+added,name,unit:unit||"قطعة",type:type||"pp",per,cycle:cyc>=2?2:1,stock:st||0,pack:pk>0?Math.round(pk):1}); added++; }
+    });
+    saveStock(); state.stMsg=""; logAct("stock","استيراد المخزن من Excel",`${file.name} · ${added} جديد · ${upd} محدّث`); render(); toast(`تم الاستيراد: ${added} صنف جديد و${upd} صنف محدّث`);
+  }catch(err){ state.stMsg="تعذر قراءة الملف: "+err.message; render(); } };
+  rd.readAsArrayBuffer(file);
+}
 function vSLog(){
-  const all=state.log.slice().reverse(), pg=paginate("log",all,"عملية");
+  const all=myLog().slice().reverse(), pg=paginate("log",all,"عملية");
   return `<p class="muted">كل العمليات التي تمت على المنصة من هذا المتصفح، الأحدث أولاً.</p>
   <div class="table-wrap"><table><thead><tr><th>الوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>
   ${pg.items.map(e=>`<tr><td class="small">${fmtTime(e.t)}</td><td><b>${esc(e.who)}</b>${e.emp?`<div class="small muted">الرقم الوظيفي <span class="num">${esc(e.emp)}</span></div>`:""}</td><td><span class="logop"><span class="lt">${ic(LOGICON[e.type]||"info")}</span>${esc(e.text)}</span></td><td class="small" style="white-space:normal;min-width:200px">${esc(e.detail)}</td></tr>`).join("")||`<tr><td colspan="4" class="muted">لا توجد عمليات بعد.</td></tr>`}
@@ -1511,7 +1822,7 @@ function vSReport(){
   const list=monthList(), m={label:monthLabel()};
   const rows=IND.map(i=>{const c={green:0,yellow:0,red:0,n:0}; list.forEach(x=>{const s=status(i,valueOf(x.rec,i.key)).s; if(s!=="na"){c[s]++;c.n++;}}); return {i,c};});
   const pc=(a,n)=>n?a/n*100:0;
-  const monthsTrend=state.months.map(mm=>{const L=[...state.patients.values()].map(p=>p.byMonth[mm.id]).filter(Boolean); const k=byKey("ktv"); const n=L.filter(r=>valueOf(r,"ktv")!=null).length, g=L.filter(r=>status(k,valueOf(r,"ktv")).s==="green").length, red=L.filter(r=>overall(r)==="red").length; return {mm,ktv:n?Math.round(g/n*100):null,red:L.length?Math.round(red/L.length*100):null,n:L.length};});
+  const monthsTrend=state.months.map(mm=>{const L=visPatients().map(p=>p.byMonth[mm.id]).filter(Boolean); const k=byKey("ktv"); const n=L.filter(r=>valueOf(r,"ktv")!=null).length, g=L.filter(r=>status(k,valueOf(r,"ktv")).s==="green").length, red=L.filter(r=>overall(r)==="red").length; return {mm,ktv:n?Math.round(g/n*100):null,red:L.length?Math.round(red/L.length*100):null,n:L.length};});
   const pgM=paginate("report",monthsTrend.slice().reverse(),"شهر");
   return `<div class="panel stack"><div class="row between"><h2>توزيع المرضى لكل مؤشر · ${m.label}</h2><div class="legend"><span><i class="dot s-green"></i>ضمن المعدل</span><span><i class="dot s-yellow"></i>انتباه</span><span><i class="dot s-red"></i>مراجعة</span></div></div>
    ${rows.sort((a,b)=>pc(a.c.green,a.c.n)-pc(b.c.green,b.c.n)).map(({i,c})=>`<div class="rep"><span><b>${i.short}</b> <span class="muted small">${i.ar}</span></span><div class="stackbar" role="img" aria-label="${i.ar}: ${c.green} ضمن المعدل، ${c.yellow} انتباه، ${c.red} مراجعة"><i style="width:${pc(c.green,c.n)}%;background:var(--ok)"></i><i style="width:${pc(c.yellow,c.n)}%;background:var(--warn)"></i><i style="width:${pc(c.red,c.n)}%;background:var(--bad)"></i></div><b class="num">${Math.round(pc(c.green,c.n))}%</b></div>`).join("")}
@@ -1555,14 +1866,16 @@ function vSSettings(){
 function renderNav(){
   const pend=monthList().filter(x=>overall(x.rec)!=="green"&&!state.reviewed[x.mid+":"+x.p.cid]).length;
   const dPend=state.diet.questions.filter(q=>q.status==="pending").length, sLow=state.stock.items.filter(it=>coverSt(coverDays(it))==="red").length;
-  $("#nav").innerHTML=Object.entries(ROUTES).filter(([,r])=>r.role===state.role).map(([k,r])=>`<a href="#${k}" ${k===route?'aria-current="page"':""}><span class="ico">${ic(r.icon)}</span>${r.label}${k==="s-messages"&&pend?`<span class="badge">${pend}</span>`:""}${k==="s-diet"&&dPend?`<span class="badge">${dPend}</span>`:""}${k==="s-stock"&&sLow?`<span class="badge" style="background:var(--warn)">${sLow}</span>`:""}${k==="p-alerts"?`<span class="badge" style="background:var(--accent)">١</span>`:""}</a>`).join("");
+  $("#nav").innerHTML=Object.entries(ROUTES).filter(([k,r])=>r.role===state.role&&allowed(k)).map(([k,r])=>`<a href="#${k}" ${k===route?'aria-current="page"':""}><span class="ico">${ic(r.icon)}</span>${r.label}${k==="s-messages"&&pend?`<span class="badge">${pend}</span>`:""}${k==="s-diet"&&dPend?`<span class="badge">${dPend}</span>`:""}${k==="s-stock"&&sLow?`<span class="badge" style="background:var(--warn)">${sLow}</span>`:""}${k==="p-alerts"?`<span class="badge" style="background:var(--accent)">١</span>`:""}</a>`).join("");
+  $("#roleP").hidden=!R().preview;
   $("#roleP").setAttribute("aria-pressed",state.role==="patient"); $("#roleS").setAttribute("aria-pressed",state.role==="staff");
 }
 function render(){
+  if(state.user&&!allowed(route))route=R().home;
   const r=ROUTES[route]; state.role=r.role;
   const ms=$("#monthSel"); ms.innerHTML=[{id:"ALL",label:"كل الأشهر"}].concat(state.months).map(m=>`<option value="${esc(m.id)}"${m.id===state.month?" selected":""}>${esc(m.label)}</option>`).join("");
   $("#patField").hidden=state.role!=="patient";
-  if(state.role==="patient")$("#patSel").innerHTML=[...state.patients.values()].map(p=>`<option value="${esc(p.cid)}"${p.cid===state.patient?" selected":""}>${esc(p.name)}</option>`).join("");
+  if(state.role==="patient")$("#patSel").innerHTML=visPatients().sort(byName).map(p=>`<option value="${esc(p.cid)}"${p.cid===state.patient?" selected":""}>${esc(p.name)}</option>`).join("");
   renderNav();
   let html="";
   if(state.role==="patient"){
@@ -1572,7 +1885,7 @@ function render(){
     html={"p-home":()=>vPHome(p,rec,month),"p-labs":()=>vPLabs(p,rec),"p-ktv":()=>vPKtv(p,rec),"p-alerts":()=>vPAlerts(p),"p-ask":()=>vPAsk(p),"p-food":()=>vPFood(p,rec),"p-fluid":()=>vPFluid(),"p-learn":()=>vPLearn(p,rec)}[route]();
   }else{
     $("#crumb").textContent="لوحة الطاقم · "+monthLabel(); $("#title").textContent=r.title();
-    html={"s-home":vSHome,"s-patients":vSPatients,"s-messages":vSMessages,"s-report":vSReport,"s-import":vSImport,"s-calc":vSCalc,"s-settings":vSSettings,"s-log":vSLog,"s-entry":vSEntry,"s-diet":vSDiet,"s-stock":vSStock}[route]();
+    html={"s-home":vSHome,"s-patients":vSPatients,"s-messages":vSMessages,"s-report":vSReport,"s-import":vSImport,"s-calc":vSCalc,"s-settings":vSSettings,"s-log":vSLog,"s-entry":vSEntry,"s-diet":vSDiet,"s-stock":vSStock,"s-users":vSUsers,"s-track":vSTrack,"s-reports":vSReports}[route]();
   }
   const ae=document.activeElement, fid=ae&&ae.id&&$("#view").contains(ae)?ae.id:null;
   let sel=null; try{sel=fid?[ae.selectionStart,ae.selectionEnd]:null;}catch(e){}
@@ -1580,7 +1893,7 @@ function render(){
   if(fid){const el=document.getElementById(fid); if(el){el.focus(); try{if(sel&&sel[0]!=null)el.setSelectionRange(sel[0],sel[1]);}catch(e){}}}
   calc(); fluidCalc();
 }
-function onHash(){ const h=location.hash.slice(1); route=ROUTES[h]?h:"s-home"; render(); window.scrollTo(0,0); }
+function onHash(){ const h=location.hash.slice(1); route=(ROUTES[h]&&allowed(h))?h:R().home; render(); window.scrollTo(0,0); }
 function renderUser(){
   const u=state.user, el=$("#userChip"); el.hidden=!u; if(!u)return;
   el.innerHTML=`<span class="avatar" aria-hidden="true">${esc(firstWord(u.name).charAt(0))}</span><div><b>${esc(u.name)}</b><small>${ROLE_L[u.role||"nurse"]} · الرقم الوظيفي <span class="num">${esc(u.emp)}</span></small></div><button type="button" class="iconbtn" id="logout" aria-label="تسجيل الخروج" title="تسجيل الخروج">${ic("logout")}</button>`;
@@ -1589,30 +1902,31 @@ function runSplash(msg,cb){
   const sp=$("#splash"); $("#spMsg").textContent=msg; sp.hidden=false; sp.classList.remove("out","run"); void sp.offsetWidth; sp.classList.add("run");
   setTimeout(()=>{ sp.classList.add("out"); if(cb)cb(); setTimeout(()=>{sp.hidden=true;sp.classList.remove("out","run");},460); },3000);
 }
-function showLogin(){ $(".app").inert=true; $(".app").hidden=true; $("#login").hidden=false; setTimeout(()=>{const f=$("#lgName");if(f)f.focus();},60); }
-function enterApp(){ $("#login").hidden=true; $(".app").hidden=false; $(".app").inert=false; renderUser(); if(location.hash.slice(1)!=="s-home"&&!ROUTES[location.hash.slice(1)])go("s-home"); else render(); }
+function renderDemo(){ const el=$("#demoAcc"); if(el)el.innerHTML=state.users.filter(u=>u.active&&/\(مثال\)/.test(u.name)).map(u=>`<button type="button" class="chipbtn" data-demo="${u.id}">${esc(ROLE_L[u.role])}: ${esc(firstWord(u.name))}</button>`).join("")||'<span class="small muted">لا توجد حسابات تجريبية.</span>'; }
+function showLogin(){ $(".app").inert=true; $(".app").hidden=true; $("#login").hidden=false; renderDemo(); setTimeout(()=>{const f=$("#lgCid");if(f)f.focus();},60); }
+function enterApp(){ $("#login").hidden=true; $(".app").hidden=false; $(".app").inert=false; renderUser(); const h=location.hash.slice(1); if(!ROUTES[h]||!allowed(h))go(R().home); else onHash(); }
 const toLatin=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
-let lgRole="nurse";
-$("#lgForm").addEventListener("click",e=>{const b=e.target.closest("[data-lrole]"); if(!b)return; lgRole=b.dataset.lrole; document.querySelectorAll("[data-lrole]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
+$("#lgForm").addEventListener("click",e=>{const b=e.target.closest("[data-demo]"); if(!b)return; const u=state.users.find(x=>x.id===b.dataset.demo); if(!u)return; $("#lgCid").value=u.cid; $("#lgEmp").value=u.emp; $("#eLogin").textContent="";});
 $("#lgForm").addEventListener("submit",e=>{
   e.preventDefault();
-  const name=$("#lgName").value.trim().replace(/\s+/g," "), cid=toLatin($("#lgCid").value), emp=toLatin($("#lgEmp").value);
-  const checks=[["lgName","eName",name.length>=3&&/[؀-ۿa-zA-Z]/.test(name),"اكتب الاسم (3 أحرف على الأقل)."],
-    ["lgCid","eCid",/^\d{5,10}$/.test(cid),"الرقم المدني من 5 إلى 10 أرقام."],
-    ["lgEmp","eEmp",/^\d{3,10}$/.test(emp),"الرقم الوظيفي من 3 إلى 10 أرقام."]];
-  let first=null;
+  const cid=toLatin($("#lgCid").value), emp=toLatin($("#lgEmp").value);
+  const checks=[["lgCid","eCid",/^\d{5,10}$/.test(cid),"الرقم المدني من 5 إلى 10 أرقام."],["lgEmp","eEmp",/^\d{3,10}$/.test(emp),"الرقم الوظيفي من 3 إلى 10 أرقام."]];
+  let first=null; $("#eLogin").textContent="";
   checks.forEach(([id,eid,ok,msg])=>{ const inp=$("#"+id); inp.closest(".box").classList.toggle("invalid",!ok); inp.setAttribute("aria-invalid",String(!ok)); $("#"+eid).textContent=ok?"":msg; if(!ok&&!first)first=inp; });
   if(first){first.focus();return;}
-  state.user={name,cid,emp,role:lgRole,at:Date.now()}; saveLS("hd-user",state.user);
-  logAct("auth","تسجيل دخول",`${ROLE_L[lgRole]} · الرقم الوظيفي ${emp}`);
-  $("#login").hidden=true;
-  runSplash(`أهلاً ${firstWord(name)}، جاري الدخول…`,()=>{ location.hash="s-home"; enterApp(); });
+  const u=state.users.find(x=>x.cid===cid&&x.emp===emp);
+  if(!u){$("#eLogin").textContent="لا يوجد حساب بهذه البيانات. تواصل مع مدير النظام لإضافتك.";return;}
+  if(!u.active){$("#eLogin").textContent="هذا الحساب موقوف. تواصل مع مدير النظام.";return;}
+  state.user={id:u.id,name:u.name,cid:u.cid,emp:u.emp,role:u.role,at:Date.now()}; saveLS("hd-user",state.user);
+  logAct("auth","تسجيل دخول",`${ROLE_L[u.role]} · الرقم الوظيفي ${emp}`);
+  $("#login").hidden=true; resetPages(); state.entry=null;
+  runSplash(`أهلاً ${firstWord(u.name)}، جاري الدخول…`,()=>{ location.hash=R().home; enterApp(); });
 });
 document.addEventListener("click",e=>{
   if(!e.target.closest("#logout"))return;
   logAct("auth","تسجيل خروج","");
   state.user=null; saveLS("hd-user",null); renderUser();
-  ["lgName","lgCid","lgEmp"].forEach(id=>{$("#"+id).value="";});
+  ["lgCid","lgEmp"].forEach(id=>{$("#"+id).value="";});
   showLogin();
 });
 
@@ -1625,11 +1939,12 @@ const view=$("#view");
 view.addEventListener("click",e=>{
   const t=e.target;
   const tr=t.closest("[data-cid]"); if(tr){state.patient=tr.dataset.cid;const pp=state.patients.get(tr.dataset.cid);logAct("view","معاينة شاشة مريض",pp?pp.name:"");go("p-home");return;}
+  if(usersAction(t))return; if(trackAction(t))return; if(reportAction(t))return;
   if(dietAction(t))return; if(stockAction(t))return;
   const dt=t.closest("[data-dtab]"); if(dt){state.dietTab=dt.dataset.dtab;state.delArm=null;render();return;}
   const sg=t.closest("[data-sugg]"); if(sg){askQuestion(sg.dataset.sugg);return;}
   if(t.closest("#askSend")){const i=$("#askIn"); if(i&&i.value.trim().length>=3)askQuestion(i.value); else toast("اكتب سؤالك أولاً"); return;}
-  const em=t.closest("[data-emode]"); if(em){const e=state.entry; e.mode=em.dataset.emode; if(e.mode==="existing"&&!state.patients.has(e.cid)){const f=[...state.patients.values()].sort(byName)[0]; e.cid=f?f.cid:"";} entryPrefill(); render(); return;}
+  const em=t.closest("[data-emode]"); if(em){const e=state.entry; e.mode=em.dataset.emode; if(e.mode==="existing"&&!state.patients.has(e.cid)){const f=visPatients().sort(byName)[0]; e.cid=f?f.cid:"";} entryPrefill(); render(); return;}
   if(t.closest("#enSave")){entrySave();return;}
   if(t.closest("#enClear")){const e=state.entry; e.vals={}; e.edu={}; e.bad=[]; e.msg=""; render(); return;}
   const me=t.closest("[data-medit]"); if(me){const [cid,ms]=me.dataset.medit.split("|"); entryInit(); const e=state.entry; e.mode="existing"; e.cid=cid; e.midx=+ms; entryPrefill(); state.delArm=null; render(); window.scrollTo({top:0,behavior:"smooth"}); return;}
@@ -1654,6 +1969,14 @@ view.addEventListener("click",e=>{
 view.addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="file"&&t.files[0]){handleFile(t.files[0]);t.value="";}
+  if(t.id==="stFile"&&t.files[0]){ if(R().stockAdmin)stockImport(t.files[0]); t.value=""; return; }
+  if(t.dataset&&t.dataset.uact&&R().users){ const u=state.users.find(x=>x.id===t.dataset.uact), me=curUser(); if(!u)return; if(me&&u.id===me.id){render();return;} u.active=t.checked; saveUsers(); logAct("users",t.checked?"تفعيل مستخدم":"إيقاف مستخدم",u.name); render(); return; }
+  if(t.id==="asN"){state.assignNurse=t.value;render();return;}
+  if(t.dataset&&t.dataset.asg&&R().users){ const cid=t.dataset.asg, n=state.users.find(x=>x.id===state.assignNurse); if(!n){render();return;}
+    state.users.forEach(u=>{u.patients=u.patients.filter(c=>c!==cid);}); if(t.checked)n.patients.push(cid); saveUsers();
+    const pp=state.patients.get(cid); logAct("users",t.checked?"إسناد مريض لممرض":"إلغاء إسناد مريض",`${pp?pp.name:cid} · ${n.name}`); render(); return; }
+  if(t.id==="trkN"){state.trackNurse=t.value;resetPages();render();return;}
+  if(t.id==="rpPat"){state.rpPat=t.value;render();return;}
   if(t.id==="stWD"){const n=parseInt(toLatin(t.value),10); if(n>=1&&n<=7){state.stock.settings.workDays=n;saveStock();logAct("settings","تعديل أيام العمل في المخزن",n+" أيام");} render(); return;}
   if(t.id==="stSafe"){const n=parseInt(toLatin(t.value),10); if(n>=0&&n<=100){state.stock.settings.safety=n;saveStock();logAct("settings","تعديل نسبة احتياط المخزن",n+"%");} render(); return;}
   if(t.id==="en-pat"){state.entry.cid=t.value;entryPrefill();render();return;}
