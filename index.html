@@ -1,14 +1,31 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta charset="utf-8">
+<title>كِلية — منصة متابعة مرضى الغسيل الكلوي</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="كِلية — نموذج أولي لمنصة متابعة مرضى الغسيل الكلوي">
-<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><meta charset="utf-8">
-<title>بوابة مريض الغسيل الكلوي</title>
+<meta name="description" content="منصة لوحدة الغسيل الكلوي: نتائج المرضى الشهرية بنظام الإشارة الضوئية، كفاءة الغسيل، تنبيه المريض، التغذية، المخزن، والتقارير.">
+<meta name="theme-color" content="#0E2A31">
+<link rel="canonical" href="https://icv-om.github.io/kilya-dialysis-portal/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="كِلية">
+<meta property="og:locale" content="ar_OM">
+<meta property="og:url" content="https://icv-om.github.io/kilya-dialysis-portal/">
+<meta property="og:title" content="كِلية — منصة متابعة مرضى الغسيل الكلوي">
+<meta property="og:description" content="منصة لوحدة الغسيل الكلوي: نتائج المرضى الشهرية بنظام الإشارة الضوئية، كفاءة الغسيل، تنبيه المريض، التغذية، المخزن، والتقارير.">
+<meta property="og:image" content="https://icv-om.github.io/kilya-dialysis-portal/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار كِلية ومنصة متابعة مرضى الغسيل الكلوي">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="كِلية — منصة متابعة مرضى الغسيل الكلوي">
+<meta name="twitter:description" content="منصة لوحدة الغسيل الكلوي: نتائج المرضى الشهرية بنظام الإشارة الضوئية، كفاءة الغسيل، تنبيه المريض، التغذية، المخزن، والتقارير.">
+<meta name="twitter:image" content="https://icv-om.github.io/kilya-dialysis-portal/preview.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230E2A31'/%3E%3Ccircle cx='20' cy='20' r='13' fill='none' stroke='%233FB8C9' stroke-width='3' stroke-dasharray='60 22' stroke-linecap='round'/%3E%3Cpath d='M20 12c-3 3.8-5 6.6-5 9a5 5 0 0 0 10 0c0-2.4-2-5.2-5-9z' fill='%233FB8C9'/%3E%3C/svg%3E">
+<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
 <style>
-/* Layout: app shell — side rail (role switch + nav) and a main canvas of icon cards. Rail turns into a top strip on phones. */
 :root{
   --bg:#EEF3F4; --surface:#FFFFFF; --sunk:#F4F7F8; --ink:#0F2229; --muted:#5A6D74; --line:#DCE5E8;
   --rail:#0E2A31; --rail-ink:#DDEBEE; --rail-muted:#8FAAB1; --rail-hi:#17404A;
@@ -468,7 +485,8 @@ tr.sel td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
   .report tr{break-inside:avoid}
 }
 </style>
-
+</head>
+<body>
 <div class="splash run" id="splash" dir="rtl" lang="ar" role="status" aria-live="polite">
   <div>
     <svg class="sp-logo" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="6"/><circle class="sp-ring" cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="200 115"/><path class="sp-drop" d="M60 30c-9 11.5-15 20-15 27.5a15 15 0 0 0 30 0C75 50 69 41.5 60 30z" fill="#fff"/></svg>
@@ -2028,5 +2046,5 @@ onHash();
 runSplash(state.user?`أهلاً ${firstWord(state.user.name)}، جاري الدخول…`:"جاري التحميل…",()=>{ if(state.user)enterApp(); else showLogin(); });
 })();
 </script>
-
+</body>
 </html>
