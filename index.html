@@ -662,14 +662,25 @@ const ROLE_L=Object.fromEntries(Object.entries(ROLES).map(([k,v])=>[k,v.l]));
 function usersSeed(){
   const cids=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>String(900101+i*37)), t=Date.now()-20*864e5;
   return [
-    {id:"u1",name:"مدير النظام (مثال)",cid:"10000001",emp:"1001",role:"admin",active:true,patients:[],at:t},
-    {id:"u2",name:"سالمة الممرضة (مثال)",cid:"10000002",emp:"2001",role:"nurse",active:true,patients:cids.slice(0,6),at:t},
-    {id:"u3",name:"خالد الممرض (مثال)",cid:"10000003",emp:"2002",role:"nurse",active:true,patients:cids.slice(6),at:t},
-    {id:"u4",name:"أخصائية التغذية (مثال)",cid:"10000004",emp:"3001",role:"diet",active:true,patients:[],at:t}];
+    {id:"u1",name:"مدير النظام",cid:"10000001",emp:"1001",role:"admin",active:true,patients:[],at:t},
+    {id:"u2",name:"سالمة الممرضة",cid:"10000002",emp:"2001",role:"nurse",active:true,patients:cids.slice(0,6),at:t},
+    {id:"u3",name:"خالد الممرض",cid:"10000003",emp:"2002",role:"nurse",active:true,patients:cids.slice(6),at:t},
+    {id:"u4",name:"أخصائية التغذية",cid:"10000004",emp:"3001",role:"diet",active:true,patients:[],at:t}];
 }
 state.users=loadLS("hd-users",null); if(!Array.isArray(state.users)||!state.users.length)state.users=usersSeed();
 state.users.forEach(u=>{ if(!ROLES[u.role])u.role="nurse"; if(!Array.isArray(u.patients))u.patients=[]; });
 const saveUsers=()=>saveLS("hd-users",state.users);
+function cleanSampleTags(){
+  const strip=v=>typeof v==="string"?v.replace(/\s*\(مثال\)/g,"").trim()||v:v;
+  let ch=false; const fix=(o,k)=>{ if(o&&typeof o[k]==="string"&&/\(مثال\)/.test(o[k])){ o[k]=strip(o[k]); ch=true; } };
+  state.users.forEach(u=>fix(u,"name")); if(ch)saveUsers();
+  ch=false; if(state.user){fix(state.user,"name"); if(ch)saveLS("hd-user",state.user);}
+  ch=false; state.log.forEach(e=>{fix(e,"who");fix(e,"detail");}); if(ch)saveLS("hd-log",state.log);
+  ch=false; if(state.diet){ fix(state.diet.foodsMeta,"by"); fix(state.diet.adviceMeta,"by"); (state.diet.faq||[]).forEach(f=>fix(f,"by")); (state.diet.questions||[]).forEach(q=>{fix(q,"name");fix(q,"by");}); if(ch)saveLS("hd-diet",state.diet); }
+  ch=false; if(state.stock){ (state.stock.days||[]).forEach(d=>{ if(d.by==="(مثال)"){d.by="—";ch=true;} }); if(ch)saveLS("hd-stock",state.stock); }
+  ch=false; Object.values(state.follow||{}).forEach(a=>a.forEach(f=>fix(f,"by"))); if(ch)saveLS("hd-follow",state.follow);
+  ch=false; (state.manual||[]).forEach(m=>{fix(m,"name");fix(m,"by");}); if(ch)saveLS("hd-manual",state.manual);
+}
 const curUser=()=>state.user?state.users.find(u=>u.id===state.user.id&&u.active):null;
 if(state.user&&!curUser()){state.user=null;saveLS("hd-user",null);}
 const R=()=>ROLES[state.user&&state.user.role]||ROLES.nurse;
@@ -710,15 +721,15 @@ const NUTR_REASON={
  fluid:{red:"يزيد السوائل",yellow:"يُحسب من حصة السوائل اليومية التي حددها طبيبك",green:"مناسب"}};
 const DIET_KEYS=[["k","high"],["k","low"],["po4","high"],["po4","low"],["ca","high"],["bp","high"],["hba1c","high"]];
 function dietSeed(){
-  const by="أخصائية التغذية (مثال)", at=Date.now()-5*864e5;
+  const by="أخصائية التغذية", at=Date.now()-5*864e5;
   return {foods:DIET_FOODS.map((f,i)=>({id:"f"+i,name:f[0],kw:f[1],nutr:f[2],level:f[3]})), foodsMeta:{by,at}, advice:{}, adviceMeta:{by,at},
     faq:[
       {id:"a1",q:"كم كمية الماء المسموحة؟",kw:["كم ماء","كميه الماء","كم كوب","كم اشرب","السوائل المسموح"],a:"كمية السوائل تختلف من مريض لآخر حسب كمية البول والوزن الجاف. القاعدة العامة: لا تتجاوز الزيادة بين الجلستين 2 إلى 3% من وزنك الجاف. اسأل الممرضة عن حصتك اليومية بالضبط، واحسب الشوربة والشاي والفواكه المائية منها.",by,at},
       {id:"a2",q:"هل أقدر أصوم رمضان؟",kw:["رمضان","صيام","اصوم","الصوم"],a:"الصيام لمرضى الغسيل يحتاج تقييماً من طبيب الكلى قبل رمضان. إذا سمح لك الطبيب: وزّع السوائل بين الإفطار والسحور، وقلّل الملح والتمر والعصائر، والتزم بمواعيد الغسيل.",by,at},
       {id:"a3",q:"هل أحتاج بروتين؟",kw:["بروتين","لحم","لحوم"],a:"نعم، مريض الغسيل يحتاج بروتيناً أكثر من غيره لأن الغسيل يسحب جزءاً منه. أفضل المصادر: بياض البيض، الدجاج، السمك الطازج، واللحم الطازج بكمية معتدلة.",by,at}],
     questions:[
-      {id:"q1",cid:"900138",name:"مريم (مثال)",text:"هل أقدر آكل التمر مع القهوة؟",t:Date.now()-2*864e5,status:"auto",answer:"🔴 تمر: قلّل منه — غني بالبوتاسيوم. ونتيجة البوتاسيوم عندك مرتفعة، فالأفضل تجنبه حالياً.",by:"دليل التغذية المعتمد",at:Date.now()-2*864e5},
-      {id:"q2",cid:"900249",name:"يوسف (مثال)",text:"هل الكنافة مسموحة في المناسبات؟",t:Date.now()-5*36e5,status:"pending"}]};
+      {id:"q1",cid:"900138",name:"مريم",text:"هل أقدر آكل التمر مع القهوة؟",t:Date.now()-2*864e5,status:"auto",answer:"🔴 تمر: قلّل منه — غني بالبوتاسيوم. ونتيجة البوتاسيوم عندك مرتفعة، فالأفضل تجنبه حالياً.",by:"دليل التغذية المعتمد",at:Date.now()-2*864e5},
+      {id:"q2",cid:"900249",name:"يوسف",text:"هل الكنافة مسموحة في المناسبات؟",t:Date.now()-5*36e5,status:"pending"}]};
 }
 state.diet=loadLS("hd-diet",null)||dietSeed();
 const saveDiet=()=>saveLS("hd-diet",state.diet);
@@ -740,7 +751,7 @@ function stockSeed(){
     it("s15","معقم اليدين","عبوة","fx",4,2,3,6), it("s16","كمامات طبية","علبة","fx",5,1,7,5),
     it("s17","شريط لاصق طبي","رول","fx",10,2,25,12), it("s18","أكياس نفايات طبية","رول","fx",3,2,2,5)];
   const days=[], vals=[6,5,6,6,5]; let d=new Date(); d.setDate(d.getDate()-1);
-  while(days.length<vals.length){ if(d.getDay()!==5)days.unshift({date:isoDay(d),sessions:vals[days.length],by:"(مثال)",t:d.getTime(),ded:null}); d.setDate(d.getDate()-1); }
+  while(days.length<vals.length){ if(d.getDay()!==5)days.unshift({date:isoDay(d),sessions:vals[days.length],by:"—",t:d.getTime(),ded:null}); d.setDate(d.getDate()-1); }
   return {items,days,settings:{workDays:6,safety:10}};
 }
 state.stock=loadLS("hd-stock",null)||stockSeed();
@@ -784,7 +795,7 @@ function sample(){
   const months=[["AUG","أغسطس",7],["SEP","سبتمبر",8],["OCT","أكتوبر",9]].map(m=>({id:m[0],label:m[1],idx:m[2]}));
   const patients=new Map();
   P2.forEach((p,i)=>{
-    const cid=String(900101+i*37), pat={cid,name:names[i]+" (مثال)",byMonth:{}};
+    const cid=String(900101+i*37), pat={cid,name:names[i],byMonth:{}};
     months.forEach((m,mi)=>{
       const back=2-mi, v=p[0].map((b,j)=>b-p[1][j]*back+(j<8?(rnd()-.5)*[0.04,1.2,0.3,0.2,0.08,0.04,3,2][j]:(rnd()-.5)*6));
       const sys=Math.round(v[8]),dia=Math.round(v[9]);
@@ -1901,7 +1912,7 @@ function runSplash(msg,cb){
   const sp=$("#splash"); $("#spMsg").textContent=msg; sp.hidden=false; sp.classList.remove("out","run"); void sp.offsetWidth; sp.classList.add("run");
   setTimeout(()=>{ sp.classList.add("out"); if(cb)cb(); setTimeout(()=>{sp.hidden=true;sp.classList.remove("out","run");},460); },3000);
 }
-function renderDemo(){ const el=$("#demoAcc"); if(el)el.innerHTML=state.users.filter(u=>u.active&&/\(مثال\)/.test(u.name)).map(u=>`<button type="button" class="chipbtn" data-demo="${u.id}">${esc(ROLE_L[u.role])}: ${esc(firstWord(u.name))}</button>`).join("")||'<span class="small muted">لا توجد حسابات تجريبية.</span>'; }
+function renderDemo(){ const el=$("#demoAcc"); if(el)el.innerHTML=state.users.filter(u=>u.active&&/\(مثال\)|^(مدير النظام|سالمة الممرضة|خالد الممرض|أخصائية التغذية)$/.test(u.name)).map(u=>`<button type="button" class="chipbtn" data-demo="${u.id}">${esc(ROLE_L[u.role])}: ${esc(firstWord(u.name))}</button>`).join("")||'<span class="small muted">لا توجد حسابات تجريبية.</span>'; }
 function showLogin(){ $(".app").inert=true; $(".app").hidden=true; $("#login").hidden=false; renderDemo(); setTimeout(()=>{const f=$("#lgCid");if(f)f.focus();},60); }
 function enterApp(){ $("#login").hidden=true; $(".app").hidden=false; $(".app").inert=false; renderUser(); const h=location.hash.slice(1); if(!ROUTES[h]||!allowed(h))go(R().home); else onHash(); }
 const toLatin=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
@@ -2009,6 +2020,7 @@ view.addEventListener("input",e=>{
 view.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="askIn"){e.preventDefault(); if(e.target.value.trim().length>=3)askQuestion(e.target.value);} });
 window.addEventListener("hashchange",onHash);
 
+cleanSampleTags();
 document.querySelectorAll("[data-ic]").forEach(el=>{el.insertAdjacentHTML("afterbegin",ic(el.dataset.ic)); if(el.querySelector("select"))el.insertAdjacentHTML("beforeend",ic("chev","chev"));});
 loadData(sample(),"sample");
 $(".app").inert=true;
