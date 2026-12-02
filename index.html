@@ -413,6 +413,21 @@ a.btn-white,a.glass{text-decoration:none}
 .btn.sm{padding:5px 12px;font-size:.82rem;border-radius:9px}
 .btn.del{color:var(--bad)}
 .btn.del.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+/* diet chat */
+.chat{display:flex;flex-direction:column;gap:10px;max-height:480px;overflow-y:auto;padding:4px}
+.bub{max-width:min(560px,88%);padding:12px 14px;border-radius:16px;line-height:1.75;white-space:pre-line;font-size:.93rem}
+.bub.q{align-self:flex-start;background:var(--accent);color:var(--accent-ink);border-start-start-radius:4px}
+.bub.a{align-self:flex-end;background:var(--sunk);color:var(--ink);border-start-end-radius:4px}
+.bub.a.pending{background:var(--warn-bg);color:var(--warn)}
+.bub .meta{display:flex;align-items:center;gap:6px;font-size:.74rem;opacity:.8;margin-top:6px}
+.bub .meta svg{width:14px;height:14px}
+.sugg{display:flex;flex-wrap:wrap;gap:6px}
+.chipbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:99px;padding:5px 12px;font-size:.84rem;cursor:pointer}
+.chipbtn:hover{border-color:var(--accent);color:var(--accent)}
+.askbar{display:flex;gap:10px;align-items:center}
+.askbar .box{flex:1}
+.askbar .btn{height:48px}
+.lg-card .toggles{margin-top:2px}
 </style>
 
 <div class="splash run" id="splash" dir="rtl" lang="ar" role="status" aria-live="polite">
@@ -434,6 +449,7 @@ a.btn-white,a.glass{text-decoration:none}
     <label class="field">اسم الممرض/ة<span class="box soft" data-ic="users"><input id="lgName" autocomplete="name" placeholder="الاسم الثلاثي" aria-describedby="eName"></span><span class="err" id="eName"></span></label>
     <label class="field">الرقم المدني<span class="box soft" data-ic="idcard"><input id="lgCid" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" aria-describedby="eCid"></span><span class="err" id="eCid"></span></label>
     <label class="field">الرقم الوظيفي<span class="box soft" data-ic="badge"><input id="lgEmp" inputmode="numeric" autocomplete="off" placeholder="أرقام فقط" aria-describedby="eEmp"></span><span class="err" id="eEmp"></span></label>
+    <div class="field">الصفة<div class="toggles light" role="group" aria-label="الصفة"><button type="button" data-lrole="nurse" aria-pressed="true">ممرض/ة</button><button type="button" data-lrole="diet" aria-pressed="false">أخصائي/ة تغذية</button></div></div>
     <button class="btn lg-btn" type="submit" data-ic="arrow">دخول إلى المنصة</button>
     <p class="note"><span data-ic="info"></span><span>نموذج تجريبي: لا تُطلب كلمة مرور، وتُحفظ البيانات في هذا المتصفح فقط. في التشغيل الفعلي يُربط الدخول بحسابات المؤسسة.</span></p>
   </form>
@@ -527,6 +543,8 @@ P.badge="M9 3h6v4H9zM5 7h14v14H5zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM8.5
 P.logout="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11";
 P.list="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01";
 P.edit="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4";
+P.box="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10";
+P.send="M20 4L3 11l7 3 3 7z";
 const fbox=(icon,inner,unit="",cls="soft")=>`<span class="box ${cls}">${ic(icon)}${inner}${unit?`<span class="unit">${unit}</span>`:""}</span>`;
 const ic=(n,cls="i")=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 
@@ -540,6 +558,8 @@ const IND=[
  {key:"ca",ar:"الكالسيوم",short:"Ca",unit:"mmol/L",dec:2,what:"مهم للعظام والعضلات والقلب",d:[1.8,3],t:{rb:2.0,yb:2.1,ya:2.5,ra:2.75}},
  {key:"pth",ar:"هرمون الغدة الجاردرقية",short:"PTH",unit:"pmol/L",dec:1,what:"يتحكم في الكالسيوم والفوسفور وصحة العظام",d:[0,100],t:{rb:null,yb:13,ya:50,ra:63}},
  {key:"tsat",ar:"مخزون الحديد",short:"T-SAT",unit:"%",dec:0,what:"يحتاجه الجسم لصنع الهيموجلوبين",d:[0,70],t:{rb:20,yb:30,ya:50,ra:null}},
+ {key:"hba1c",ar:"السكر التراكمي",short:"HbA1c",unit:"%",dec:1,what:"متوسط السكر في الدم خلال آخر 3 أشهر",d:[4,12],t:{rb:null,yb:null,ya:7,ra:8}},
+ {key:"inr",ar:"سيولة الدم",short:"INR",unit:"",dec:1,what:"يقيس سرعة تجلط الدم، ومهم مع أدوية السيولة",d:[0.5,5],t:{rb:null,yb:0.8,ya:1.3,ra:3}},
  {key:"bp",ar:"ضغط الدم قبل الجلسة",short:"BP",unit:"mmHg",dec:0,what:"ارتفاعه غالباً بسبب الملح وزيادة السوائل",d:[80,190],t:{rb:90,yb:100,ya:140,ra:160}}
 ];
 const DEFAULT_T=JSON.stringify(IND.map(i=>i.t));
@@ -555,6 +575,8 @@ const ADV={
  ca:{low:"الكالسيوم منخفض، سيراجع الطبيب جرعة الكالسيوم وفيتامين د.",high:"الكالسيوم مرتفع، لا تأخذ مكملات كالسيوم أو فيتامين د إلا بوصفة الطبيب."},
  pth:{low:"الهرمون منخفض، سيراجع الطبيب أدوية العظام.",high:"التزم بأدوية الفوسفور وفيتامين د كما وصفها الطبيب، فهذا يحمي عظامك."},
  tsat:{low:"مخزون الحديد قليل، سيراجع الطبيب جرعة الحديد في الجلسات القادمة.",high:"مخزون الحديد مرتفع، سيراجع الطبيب جرعة الحديد."},
+ hba1c:{high:"السكر التراكمي مرتفع. التزم بأدوية السكر، وقلّل الحلويات والخبز الأبيض والعصائر، وراجع طبيبك لضبط الجرعة."},
+ inr:{low:"سيولة الدم أقل من المطلوب. سيراجع الطبيب دواء السيولة إن كنت تستخدمه.",high:"سيولة الدم أعلى من المطلوب، وقد يزيد خطر النزيف خصوصاً بعد الجلسة. أخبر الممرضة عن أي نزيف أو كدمات، ولا تغيّر جرعة دواء السيولة بنفسك."},
  bp:{low:"الضغط منخفض قبل الجلسة. أخبر الممرضة إذا شعرت بدوخة، وقد يُراجع الوزن الجاف وأدوية الضغط.",high:"قلّل الملح والسوائل بين الجلسات، والتزم بأدوية الضغط وبالوزن الجاف."}
 };
 const SLABEL={green:"ضمن المعدل",yellow:"يحتاج انتباه",red:"يحتاج مراجعة",na:"لا توجد نتيجة"};
@@ -591,6 +613,67 @@ state.log=loadLS("hd-log",[]); if(!Array.isArray(state.log))state.log=[];
 const LOGICON={auth:"shield",import:"upload",review:"check",copy:"copy",settings:"sliders",view:"users",search:"search",entry:"edit"};
 state.manual=loadLS("hd-manual",[]); if(!Array.isArray(state.manual))state.manual=[];
 state.entry=null; state.delArm=null;
+LOGICON.stock="box"; LOGICON.diet="apple";
+const ROLE_L={nurse:"ممرض/ة",diet:"أخصائي/ة تغذية"};
+const isDiet=()=>!!(state.user&&state.user.role==="diet");
+const isoDay=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+
+/* ---------- diet knowledge (approved by the dietitian) ---------- */
+const DIET_FOODS=[
+ ["موز",["موز"],"k","red"],["برتقال",["برتقال"],"k","red"],["تمر",["تمر","رطب"],"k","red"],["طماطم",["طماطم","بندوره"],"k","red"],["بطاطس",["بطاطس","بطاطا","فرايز"],"k","red"],["أفوكادو",["افوكادو"],"k","red"],["مشمش مجفف",["مشمش"],"k","red"],["عصائر جاهزة",["عصير"],"k","red"],
+ ["بطيخ",["بطيخ","رقي"],"k","yellow"],["جزر مسلوق",["جزر"],"k","yellow"],["كوسة",["كوسه"],"k","yellow"],["بروكلي",["بروكلي"],"k","yellow"],
+ ["تفاح",["تفاح"],"k","green"],["عنب",["عنب"],"k","green"],["فراولة",["فراوله"],"k","green"],["خيار",["خيار"],"k","green"],["خس",["خس"],"k","green"],["ملفوف",["ملفوف","كرنب"],"k","green"],["فلفل",["فلفل"],"k","green"],["أرز أبيض",["رز","ارز"],"k","green"],
+ ["الأجبان المطبوخة",["جبن","اجبان","جبنه"],"po4","red"],["مشروبات غازية داكنة",["كولا","بيبسي","غازي","غازيه"],"po4","red"],["لحوم مصنعة",["نقانق","سجق","مرتديلا","مصنعه"],"po4","red"],["مكسرات",["مكسرات","لوز","فستق","كاجو","سوداني"],"po4","red"],["شوكولاتة",["شوكولاته","شوكولا"],"po4","red"],
+ ["حليب ولبن",["حليب","لبن","زبادي"],"po4","yellow"],["بقوليات",["عدس","حمص","فول","فاصوليا","بقوليات"],"po4","yellow"],["صفار البيض",["صفار"],"po4","yellow"],
+ ["بياض البيض",["بيض"],"po4","green"],["دجاج طازج",["دجاج"],"po4","green"],["سمك طازج",["سمك"],"po4","green"],["خبز أبيض",["خبز"],"po4","green"],
+ ["ملح الطعام",["ملح"],"na","red"],["مخللات",["مخلل"],"na","red"],["شوربات ومكعبات مرق جاهزة",["ماجي","مرق","شوربه جاهزه"],"na","red"],["رقائق مملحة",["شيبس","رقائق"],"na","red"],["أطعمة معلبة",["معلب"],"na","red"],
+ ["زيتون",["زيتون"],"na","yellow"],["لبنة",["لبنه"],"na","yellow"],["أعشاب وليمون بدل الملح",["ليمون","اعشاب"],"na","green"],
+ ["الماء والمشروبات",["ماء","مويه","سوائل","شاي","قهوه"],"fluid","yellow"]
+];
+const LEVEL_TXT={red:"قلّل منه",yellow:"تناوله باعتدال",green:"خيار مناسب"};
+const NUTR_L={k:"البوتاسيوم",po4:"الفوسفور",na:"الملح",fluid:"السوائل"};
+const NUTR_REASON={
+ k:{red:"غني بالبوتاسيوم",yellow:"فيه بوتاسيوم متوسط، فتناول حصة صغيرة",green:"قليل البوتاسيوم"},
+ po4:{red:"غني بالفوسفور",yellow:"فيه فوسفور متوسط، وخذ رابط الفوسفات مع الوجبة",green:"قليل الفوسفور"},
+ na:{red:"غني بالملح ويزيد العطش والوزن بين الجلسات",yellow:"فيه ملح، فتناوله بكمية قليلة",green:"بديل مناسب للملح"},
+ fluid:{red:"يزيد السوائل",yellow:"يُحسب من حصة السوائل اليومية التي حددها طبيبك",green:"مناسب"}};
+const DIET_KEYS=[["k","high"],["k","low"],["po4","high"],["po4","low"],["ca","high"],["bp","high"],["hba1c","high"]];
+function dietSeed(){
+  const by="أخصائية التغذية (مثال)", at=Date.now()-5*864e5;
+  return {foods:DIET_FOODS.map((f,i)=>({id:"f"+i,name:f[0],kw:f[1],nutr:f[2],level:f[3]})), foodsMeta:{by,at}, advice:{}, adviceMeta:{by,at},
+    faq:[
+      {id:"a1",q:"كم كمية الماء المسموحة؟",kw:["كم ماء","كميه الماء","كم كوب","كم اشرب","السوائل المسموح"],a:"كمية السوائل تختلف من مريض لآخر حسب كمية البول والوزن الجاف. القاعدة العامة: لا تتجاوز الزيادة بين الجلستين 2 إلى 3% من وزنك الجاف. اسأل الممرضة عن حصتك اليومية بالضبط، واحسب الشوربة والشاي والفواكه المائية منها.",by,at},
+      {id:"a2",q:"هل أقدر أصوم رمضان؟",kw:["رمضان","صيام","اصوم","الصوم"],a:"الصيام لمرضى الغسيل يحتاج تقييماً من طبيب الكلى قبل رمضان. إذا سمح لك الطبيب: وزّع السوائل بين الإفطار والسحور، وقلّل الملح والتمر والعصائر، والتزم بمواعيد الغسيل.",by,at},
+      {id:"a3",q:"هل أحتاج بروتين؟",kw:["بروتين","لحم","لحوم"],a:"نعم، مريض الغسيل يحتاج بروتيناً أكثر من غيره لأن الغسيل يسحب جزءاً منه. أفضل المصادر: بياض البيض، الدجاج، السمك الطازج، واللحم الطازج بكمية معتدلة.",by,at}],
+    questions:[
+      {id:"q1",cid:"900138",name:"مريم (مثال)",text:"هل أقدر آكل التمر مع القهوة؟",t:Date.now()-2*864e5,status:"auto",answer:"🔴 تمر: قلّل منه — غني بالبوتاسيوم. ونتيجة البوتاسيوم عندك مرتفعة، فالأفضل تجنبه حالياً.",by:"دليل التغذية المعتمد",at:Date.now()-2*864e5},
+      {id:"q2",cid:"900249",name:"يوسف (مثال)",text:"هل الكنافة مسموحة في المناسبات؟",t:Date.now()-5*36e5,status:"pending"}]};
+}
+state.diet=loadLS("hd-diet",null)||dietSeed();
+const saveDiet=()=>saveLS("hd-diet",state.diet);
+function adv(key,dir){ const o=state.diet&&state.diet.advice[key+"."+dir]; return (o!=null&&o!=="")?o:((ADV[key]&&ADV[key][dir])||""); }
+const normAr=s=>String(s||"").replace(/[ً-ْـ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").toLowerCase();
+const STOP=["هل","اقدر","اكل","لي","مسموح","مسموحه","ممكن","اشرب","عن","في","من","ما","كيف","كم","مع","او","انا","يعني","عادي"];
+
+/* ---------- supplies store ---------- */
+function stockSeed(){
+  const it=(id,name,unit,type,per,cycle,stock,pack)=>({id,name,unit,type,per,cycle,stock,pack});
+  const items=[
+    it("s1","فلتر الغسيل (Dialyzer)","قطعة","pp",1,1,40,24), it("s2","خطوط الدم (Blood lines)","طقم","pp",1,1,55,24),
+    it("s3","إبر الفستيولا","قطعة","pp",2,1,70,50), it("s4","كارتريدج البيكربونات","قطعة","pp",1,1,26,20),
+    it("s5","محلول الأسيد (5 لتر)","عبوة","pp",1,1,30,4), it("s6","محلول ملحي 1 لتر","عبوة","pp",1,1,60,12),
+    it("s7","هيبارين 5000 وحدة","فيال","pp",1,1,18,25), it("s8","طقم تضميد","طقم","pp",1,1,80,50),
+    it("s9","قفازات معقمة","زوج","pp",2,1,150,50), it("s10","حقن 10 مل","قطعة","pp",2,1,90,100),
+    it("s11","واقي الحساس (Transducer protector)","قطعة","pp",2,1,64,100), it("s12","مسحات كحول","قطعة","pp",4,1,400,200),
+    it("s13","معقم أجهزة الغسيل (حمض الستريك)","لتر","fx",12,1,20,5), it("s14","مناديل تعقيم الأسطح","عبوة","fx",6,2,8,6),
+    it("s15","معقم اليدين","عبوة","fx",4,2,3,6), it("s16","كمامات طبية","علبة","fx",5,1,7,5),
+    it("s17","شريط لاصق طبي","رول","fx",10,2,25,12), it("s18","أكياس نفايات طبية","رول","fx",3,2,2,5)];
+  const days=[], vals=[6,5,6,6,5]; let d=new Date(); d.setDate(d.getDate()-1);
+  while(days.length<vals.length){ if(d.getDay()!==5)days.unshift({date:isoDay(d),sessions:vals[days.length],by:"(مثال)",t:d.getTime(),ded:null}); d.setDate(d.getDate()-1); }
+  return {items,days,settings:{workDays:6,safety:10}};
+}
+state.stock=loadLS("hd-stock",null)||stockSeed();
+const saveStock=()=>saveLS("hd-stock",state.stock);
 function applyEntry(ent){
   let m=state.months.find(x=>x.idx===ent.midx);
   if(!m){ m={id:ent.mcode,label:ent.mlabel,idx:ent.midx}; while(state.months.some(x=>x.id===m.id))m.id+="_M"; state.months.push(m); state.months.sort((a,b)=>a.idx-b.idx); }
@@ -626,6 +709,7 @@ function sample(){
    [[1.36,72,10.9,4.3,1.41,2.36,29,33,126,72],[0,0,0,0,0,0,0,0,0,0]]
   ];
   let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+  const A1C=[6.2,7.4,5.8,8.6,6.9,7.1,5.6,6.4,9.1,6.0,7.8,5.9], INR=[1.0,1.1,2.6,1.0,1.2,0.9,3.4,1.1,1.0,1.4,1.0,1.1];
   const months=[["AUG","أغسطس",7],["SEP","سبتمبر",8],["OCT","أكتوبر",9]].map(m=>({id:m[0],label:m[1],idx:m[2]}));
   const patients=new Map();
   P2.forEach((p,i)=>{
@@ -633,7 +717,7 @@ function sample(){
     months.forEach((m,mi)=>{
       const back=2-mi, v=p[0].map((b,j)=>b-p[1][j]*back+(j<8?(rnd()-.5)*[0.04,1.2,0.3,0.2,0.08,0.04,3,2][j]:(rnd()-.5)*6));
       const sys=Math.round(v[8]),dia=Math.round(v[9]);
-      pat.byMonth[m.id]={ktv:+v[0].toFixed(2),urr:+v[1].toFixed(1),hb:+v[2].toFixed(1),k:+v[3].toFixed(1),po4:+v[4].toFixed(2),ca:+v[5].toFixed(2),pth:+v[6].toFixed(1),tsat:Math.round(v[7]),
+      pat.byMonth[m.id]={ktv:+v[0].toFixed(2),urr:+v[1].toFixed(1),hb:+v[2].toFixed(1),k:+v[3].toFixed(1),po4:+v[4].toFixed(2),ca:+v[5].toFixed(2),pth:+v[6].toFixed(1),tsat:Math.round(v[7]),hba1c:+(A1C[i]+(rnd()-.5)*0.4+(back*0.1)).toFixed(1),inr:+Math.max(0.8,INR[i]+(rnd()-.5)*0.2).toFixed(1),
         bp:{sys,dia,txt:sys+"/"+dia},edu:{"نتائج الفحوصات":rnd()>.3,"التغذية":rnd()>.4,"الالتزام بالجلسات":rnd()>.4,"إدارة السوائل":rnd()>.3}};
     });
     patients.set(cid,pat);
@@ -650,7 +734,9 @@ function mapColumns(header){
   const c={ktv:[],bp:[],edu:{}};
   header.forEach((h,i)=>{ const n=norm(h); if(!n)return;
     if(n==="CID"||n.startsWith("CIVIL"))c.cid=i; else if(n.includes("NAME"))c.name=i; else if(n.startsWith("KT"))c.ktv.push(i);
+    else if(n.includes("A1C")||n.includes("HBA1"))c.hba1c=i;
     else if(n.startsWith("HB")||n.startsWith("HGB"))c.hb=i; else if(n.includes("SAT"))c.tsat=i; else if(n.includes("PTH"))c.pth=i;
+    else if(n.includes("INR")||n==="PT"||n.startsWith("PT/"))c.inr=i;
     else if(n.startsWith("K+")||n==="K"||n.startsWith("POTAS"))c.k=i; else if(n.startsWith("CA"))c.ca=i;
     else if(n.includes("PO4")||n.startsWith("PHOS"))c.po4=i; else if(n.startsWith("BP"))c.bp.push(i); else if(n.includes("URR"))c.urr=i;
     else if(n.includes("EDUC"))c.edu["التثقيف مكتمل"]=i; else if(n.includes("LAB"))c.edu["نتائج الفحوصات"]=i;
@@ -672,7 +758,7 @@ function importWorkbook(wb){
       const row=rows[r],cid=String(row[col.cid]??"").trim(); if(!/^\d{3,}$/.test(cid))continue;
       const ktvs=col.ktv.map(i=>num(row[i])).filter(v=>v!=null), bps=col.bp.map(i=>parseBP(row[i])).filter(Boolean);
       const g=k=>col[k]!=null?num(row[col[k]]):null;
-      const rec={ktv:ktvs.length?ktvs.reduce((a,b)=>a+b,0)/ktvs.length:null,urr:g("urr"),hb:g("hb"),k:g("k"),po4:g("po4"),ca:g("ca"),pth:g("pth"),tsat:g("tsat"),
+      const rec={ktv:ktvs.length?ktvs.reduce((a,b)=>a+b,0)/ktvs.length:null,urr:g("urr"),hb:g("hb"),k:g("k"),po4:g("po4"),ca:g("ca"),pth:g("pth"),tsat:g("tsat"),hba1c:g("hba1c"),inr:g("inr"),
         bp:bps.length?(()=>{const s=Math.round(bps.reduce((a,b)=>a+b.sys,0)/bps.length),d=Math.round(bps.reduce((a,b)=>a+b.dia,0)/bps.length);return {sys:s,dia:d,txt:s+"/"+d};})():null,edu:{}};
       if(rec.urr!=null&&rec.urr<=1)rec.urr*=100;
       Object.entries(col.edu).forEach(([k,i])=>{ if(String(row[i]).trim()!=="")rec.edu[k]=yes(row[i]); });
@@ -759,12 +845,13 @@ function buildMessage(p,rec,month){
   const lines=[`السلام عليكم ${firstName(p)}،`,`نتائج متابعتك لشهر ${month.label} من وحدة الغسيل الكلوي:`,""]; let worst="green",urgentK=false;
   IND.forEach(i=>{ const st=status(i,valueOf(rec,i.key)); if(st.s==="na")return; if(RANK[st.s]>RANK[worst])worst=st.s;
     if(i.key==="k"&&st.s==="red"&&st.dir==="high")urgentK=true;
-    let l=`${SICON[st.s]} ${i.ar}: ${fmt(i,rec)} ${i.unit} — ${SLABEL[st.s]}`; if(st.s!=="green"&&ADV[i.key][st.dir])l+=`\n   ${ADV[i.key][st.dir]}`; lines.push(l); });
+    let l=`${SICON[st.s]} ${i.ar}: ${fmt(i,rec)} ${i.unit} — ${SLABEL[st.s]}`; if(st.s!=="green"&&adv(i.key,st.dir))l+=`\n   ${adv(i.key,st.dir)}`; lines.push(l); });
   lines.push("");
   if(worst==="red")lines.push("يرجى مراجعة الطاقم الطبي في جلستك القادمة لمناقشة هذه النتائج.");
   if(urgentK)lines.push("إذا شعرت بخفقان في القلب أو ضعف في العضلات توجّه إلى الطوارئ فوراً.");
   if(worst==="yellow")lines.push("نتائجك تحتاج بعض الانتباه، والتزامك بالجلسات والحمية يصنع الفرق.");
   if(worst==="green")lines.push("نتائجك ممتازة هذا الشهر، استمر على التزامك.");
+  lines.push("","الإرشادات الغذائية في هذه الرسالة معتمدة من "+state.diet.adviceMeta.by+".");
   lines.push("","مع تمنياتنا لك بدوام الصحة — وحدة الغسيل الكلوي");
   return lines.join("\n");
 }
@@ -782,12 +869,15 @@ const ROUTES={
  "p-food":{role:"patient",icon:"apple",label:"دليل الغذاء",title:()=>"دليل الغذاء"},
  "p-fluid":{role:"patient",icon:"drop",label:"السوائل والوزن",title:()=>"السوائل والوزن"},
  "p-learn":{role:"patient",icon:"book",label:"التوعية",title:()=>"مكتبة التوعية"},
+ "p-ask":{role:"patient",icon:"msg",label:"اسأل عن غذائك",title:()=>"اسأل أخصائية التغذية"},
  "s-home":{role:"staff",icon:"grid",label:"لوحة التحكم",title:()=>"لوحة التحكم"},
  "s-patients":{role:"staff",icon:"users",label:"المرضى",title:()=>"متابعة المرضى"},
  "s-messages":{role:"staff",icon:"msg",label:"رسائل التنبيه",title:()=>"رسائل التنبيه للمراجعة"},
  "s-report":{role:"staff",icon:"chart",label:"تقرير الوحدة",title:()=>"تقرير الوحدة الشهري"},
  "s-import":{role:"staff",icon:"upload",label:"استيراد الملف",title:()=>"استيراد ملف المتابعة"},
  "s-entry":{role:"staff",icon:"edit",label:"إدخال يدوي",title:()=>"إدخال البيانات يدوياً"},
+ "s-diet":{role:"staff",icon:"apple",label:"التغذية",title:()=>"إرشادات التغذية وأسئلة المرضى"},
+ "s-stock":{role:"staff",icon:"box",label:"المخزن",title:()=>"المخزن والطلب الأسبوعي"},
  "s-calc":{role:"staff",icon:"calc",label:"حاسبة Kt/V",title:()=>"حاسبة كفاءة الغسيل"},
  "s-settings":{role:"staff",icon:"sliders",label:"حدود الألوان",title:()=>"حدود الإشارة الضوئية"},
  "s-log":{role:"staff",icon:"list",label:"سجل العمليات",title:()=>"سجل العمليات"}
@@ -810,7 +900,7 @@ function vPHome(p,rec,month){
       <p class="sub">${o==="green"?"كل المؤشرات في النطاق الآمن. التزامك بالجلسات والحمية واضح في الأرقام.":`${nRed?nRed+" مؤشر يحتاج مراجعة":""}${nRed&&nY?" و ":""}${nY?nY+" مؤشر يحتاج انتباه":""}.`}</p></div>
     <div class="next"><small>جلستك القادمة (مثال)</small><b>السبت · ٧:٠٠ صباحاً</b><small>٤ ساعات · الوحدة الرئيسية</small></div>
   </section>
-  ${top?`<div class="focus s-${top.st.s}"><span class="tile">${ic("alert")}</span><div><h3>أهم شيء الآن: ${top.i.ar} <span class="num">${fmt(top.i,rec)}</span> ${top.i.unit}</h3><p>${ADV[top.i.key][top.st.dir]||""}</p></div></div>`
+  ${top?`<div class="focus s-${top.st.s}"><span class="tile">${ic("alert")}</span><div><h3>أهم شيء الآن: ${top.i.ar} <span class="num">${fmt(top.i,rec)}</span> ${top.i.unit}</h3><p>${adv(top.i.key,top.st.dir)||""}</p></div></div>`
        :`<div class="focus s-green"><span class="tile">${ic("check")}</span><div><h3>لا يوجد ما يقلقك هذا الشهر</h3><p>استمر على جلساتك كاملة وعلى نظامك الغذائي.</p></div></div>`}
   <div class="mods">
     ${mod("p-labs","flask","--c2","نتائجي",`${IND.length} مؤشرات مع المعدل المطلوب لكل منها`,fl.length?`<span class="pill s-${top.st.s}">${fl.length} خارج المعدل</span>`:`<span class="pill s-green">كلها ضمن المعدل</span>`)}
@@ -818,6 +908,7 @@ function vPHome(p,rec,month){
     ${mod("p-alerts","bell","--c5","التنبيهات",`رسالة شهر ${month.label} من وحدة الغسيل`,`<span class="pill s-${o}">جديدة</span>`)}
     ${mod("p-food","apple","--c6","دليل الغذاء",foodHint)}
     ${mod("p-fluid","drop","--c7","السوائل والوزن","احسب الزيادة المسموحة بين الجلستين")}
+    ${mod("p-ask","msg","--c4","اسأل عن غذائك","اسأل عن أي طعام، والرد من إرشادات أخصائية التغذية المعتمدة",(()=>{const n=state.diet.questions.filter(q=>q.cid===p.cid).length;return n?`<span class="pill s-na">${n} سؤال</span>`:"";})())}
     ${mod("p-learn","book","--c3","التوعية","مواضيع تثقيفية قصيرة من الطاقم",eduK.length?`<span class="pill s-na">${eduDone} من ${eduK.length} مكتملة</span>`:"")}
   </div>`;
 }
@@ -838,7 +929,7 @@ function vPLabs(p,rec){
     <div class="nm"><b>${i.ar} <span class="muted small">${i.short}</span></b><span>${i.what}</span></div>
     <div class="rb-col">${rangeBar(i,valueOf(rec,i.key))}<div class="small muted" style="margin-top:4px">${targetText(i)}</div></div>
     <div style="text-align:end"><div class="val num">${fmt(i,rec)}<small>${i.unit}</small></div><span class="pill s-${st.s}"><span class="dot s-${st.s}"></span>${SLABEL[st.s]}</span><div>${spark(i,p,96,28)}</div></div>
-    ${st.s!=="green"&&st.s!=="na"&&ADV[i.key][st.dir]?`<div class="tip">${ADV[i.key][st.dir]}</div>`:""}
+    ${st.s!=="green"&&st.s!=="na"&&adv(i.key,st.dir)?`<div class="tip">${adv(i.key,st.dir)}</div>`:""}
   </article>`).join("")}</div>`;
 }
 function gauge(v){
@@ -895,8 +986,9 @@ const FOOD={
  na:{t:"الملح والسوائل",red:["مخللات","شوربات جاهزة ومكعبات المرق","رقائق مملحة","أطعمة معلبة","صلصات جاهزة"],yellow:["خبز (يحتوي ملحاً)","لبنة وأجبان بيضاء","زيتون مغسول"],green:["أعشاب وليمون بدل الملح","بهارات بدون ملح","طبخ منزلي"],note:"الملح يزيد العطش، والعطش يزيد السوائل والوزن بين الجلسات."}
 };
 function vPFood(p,rec){
-  const f=FOOD[state.food];
-  return `<p class="muted">دليل عام، والطبيب أو أخصائي التغذية يحدد حصتك المناسبة.</p>
+  const base=FOOD[state.food], its=state.diet.foods.filter(x=>x.nutr===state.food), lv=l=>its.filter(x=>x.level===l).map(x=>esc(x.name));
+  const f=Object.assign({},base,{red:lv("red"),yellow:lv("yellow"),green:lv("green")}), M=state.diet.foodsMeta;
+  return `<div class="focus s-green"><span class="tile">${ic("shield")}</span><p>دليل معتمد من <b>${esc(M.by)}</b> · ${new Date(M.at).toLocaleDateString("ar-OM")}. حصتك المناسبة يحددها الطبيب وأخصائية التغذية. عندك سؤال؟ <a href="#p-ask">اسأل عن غذائك</a>.</p></div>
   <div class="ftabs">${Object.entries(FOOD).map(([k,v])=>`<button type="button" data-food="${k}" aria-pressed="${state.food===k}">${v.t}</button>`).join("")}</div>
   <div class="food">
     <div class="col s-red"><h3><span class="dot s-red"></span>قلّل منه</h3><div class="chips">${f.red.map(x=>`<span>${x}</span>`).join("")}</div></div>
@@ -1038,6 +1130,8 @@ function vSHome(){
   </div>
   <h2 class="sec-title">الوصول السريع</h2>
   <div class="mods">
+    ${mod("s-stock","box","--c4","المخزن والطلب الأسبوعي","خصم الاستهلاك حسب عدد الجلسات وحساب الطلب تلقائياً",(()=>{const l=state.stock.items.filter(it=>coverSt(coverDays(it))!=="green").length;return `<span class="pill ${l?"s-yellow":"s-green"}">${l?l+" أصناف منخفضة":"الأرصدة كافية"}</span>`;})())}
+    ${mod("s-diet","apple","--c6","التغذية","إرشادات معتمدة من أخصائية التغذية وأسئلة المرضى",(()=>{const n=state.diet.questions.filter(q=>q.status==="pending").length;return n?`<span class="pill s-yellow">${n} سؤال بانتظار الرد</span>`:`<span class="pill s-green">لا أسئلة معلقة</span>`;})())}
     ${mod("s-entry","edit","--c3","إدخال البيانات يدوياً","إضافة أو تعديل نتائج مريض بدون ملف Excel",`<span class="pill s-na">${state.manual.length} إدخال يدوي</span>`)}
     ${mod("s-log","list","--c6","سجل العمليات","كل ما تم على المنصة ومن قام به",`<span class="pill s-na">${state.log.length} عملية</span>`)}
     ${mod("s-patients","users","--c2","المرضى","جدول الحالات مرتباً من الأحمر للأخضر",`<span class="pill s-na">${list.length} مريض</span>`)}
@@ -1051,10 +1145,10 @@ function vSHome(){
 /* ---------- manual entry ---------- */
 const ENTRY_SECS=[
  {sec:"كفاءة الغسيل",icon:"cycle",fields:[["ktv1","Kt/V – القراءة 1","ktv"],["ktv2","Kt/V – القراءة 2","ktv"],["ktv3","Kt/V – القراءة 3","ktv"],["urr","نسبة خفض اليوريا URR","urr"]]},
- {sec:"الفحوصات المخبرية",icon:"flask",fields:[["hb","الهيموجلوبين Hb","hb"],["tsat","مخزون الحديد T-SAT","tsat"],["pth","هرمون الغدة الجاردرقية PTH","pth"],["k","البوتاسيوم K+","k"],["ca","الكالسيوم Ca","ca"],["po4","الفوسفور PO4","po4"]]},
+ {sec:"الفحوصات المخبرية",icon:"flask",fields:[["hb","الهيموجلوبين Hb","hb"],["tsat","مخزون الحديد T-SAT","tsat"],["pth","هرمون الغدة الجاردرقية PTH","pth"],["k","البوتاسيوم K+","k"],["ca","الكالسيوم Ca","ca"],["po4","الفوسفور PO4","po4"],["hba1c","السكر التراكمي HbA1c","hba1c"],["inr","سيولة الدم INR","inr"]]},
  {sec:"ضغط الدم قبل الجلسة",icon:"heart",fields:[["bp1","القراءة 1","bp"],["bp2","القراءة 2","bp"],["bp3","القراءة 3","bp"]]}
 ];
-const NUM_FIELDS=["ktv1","ktv2","ktv3","urr","hb","tsat","pth","k","ca","po4"];
+const NUM_FIELDS=["ktv1","ktv2","ktv3","urr","hb","tsat","pth","k","ca","po4","hba1c","inr"];
 const byName=(a,b)=>a.name.localeCompare(b.name,"ar");
 const entryMonthId=midx=>{const m=state.months.find(x=>x.idx===midx);return m?m.id:null;};
 function entryInit(){
@@ -1068,7 +1162,7 @@ function entryPrefill(){
   if(e.mode!=="existing")return;
   const p=state.patients.get(e.cid), mid=entryMonthId(e.midx), r=p&&mid?p.byMonth[mid]:null; if(!r)return;
   if(r.raw){Object.assign(e.vals,r.raw);}
-  else{ if(r.ktv!=null)e.vals.ktv1=String(+r.ktv.toFixed(2)); ["urr","hb","tsat","pth","k","ca","po4"].forEach(k=>{if(r[k]!=null)e.vals[k]=String(+(+r[k]).toFixed(2));}); if(r.bp)e.vals.bp1=r.bp.txt; }
+  else{ if(r.ktv!=null)e.vals.ktv1=String(+r.ktv.toFixed(2)); ["urr","hb","tsat","pth","k","ca","po4","hba1c","inr"].forEach(k=>{if(r[k]!=null)e.vals[k]=String(+(+r[k]).toFixed(2));}); if(r.bp)e.vals.bp1=r.bp.txt; }
   if(r.edu)Object.assign(e.edu,r.edu);
 }
 function fieldStatus(key,v){
@@ -1121,7 +1215,7 @@ function entrySave(){
   const bps=["bp1","bp2","bp3"].map(f=>{const v=toLatin(e.vals[f]||""); if(!v)return null; const b=parseBP(v); if(!b)e.bad.push(f); return b;}).filter(Boolean);
   if(e.bad.length){e.msg="تحقق من الحقول المظللة: أرقام موجبة فقط، والضغط بصيغة 130/80.";render();return;}
   const ktvs=[nums.ktv1,nums.ktv2,nums.ktv3].filter(v=>v!=null);
-  const rec={ktv:ktvs.length?+(ktvs.reduce((a,b)=>a+b,0)/ktvs.length).toFixed(2):null,urr:nums.urr,hb:nums.hb,k:nums.k,po4:nums.po4,ca:nums.ca,pth:nums.pth,tsat:nums.tsat,
+  const rec={ktv:ktvs.length?+(ktvs.reduce((a,b)=>a+b,0)/ktvs.length).toFixed(2):null,urr:nums.urr,hb:nums.hb,k:nums.k,po4:nums.po4,ca:nums.ca,pth:nums.pth,tsat:nums.tsat,hba1c:nums.hba1c,inr:nums.inr,
     bp:bps.length?(()=>{const s=Math.round(bps.reduce((a,b)=>a+b.sys,0)/bps.length),d=Math.round(bps.reduce((a,b)=>a+b.dia,0)/bps.length);return {sys:s,dia:d,txt:s+"/"+d};})():null,
     edu:Object.assign({},...EDU_KEYS.map(k=>({[k]:!!e.edu[k]}))),raw:Object.assign({},e.vals),manual:true};
   if(!IND.some(i=>valueOf(rec,i.key)!=null)){e.msg="أدخل نتيجة واحدة على الأقل.";render();return;}
@@ -1141,6 +1235,188 @@ function entryDelete(key){
   if(!state.patients.has(state.patient))state.patient=state.patients.size?[...state.patients.keys()][0]:null;
   logAct("entry","حذف إدخال يدوي",`${ent?ent.name:cid} · ${MONTHS[midx][1]}`);
   state.delArm=null; state.entry=null; render(); toast("تم حذف الإدخال");
+}
+/* ---------- diet: auto-reply + dietitian ---------- */
+function latestRec(p){ const a=state.months.filter(m=>p.byMonth[m.id]); return a.length?p.byMonth[a.at(-1).id]:null; }
+function autoAnswer(text,p){
+  const n=" "+normAr(text)+" ", D=state.diet, parts=[];
+  D.faq.filter(f=>f.kw.some(k=>k&&n.includes(normAr(k)))).slice(0,2).forEach(f=>parts.push(f.a));
+  const seen=new Set(), rec=p?latestRec(p):null;
+  D.foods.filter(f=>f.kw.some(k=>k&&n.includes(normAr(k)))).forEach(f=>{ if(seen.has(f.name)||seen.size>=4)return; seen.add(f.name);
+    let s=`${SICON[f.level]} ${f.name}: ${LEVEL_TXT[f.level]} — ${NUTR_REASON[f.nutr][f.level]}.`;
+    if(f.level!=="green"&&rec&&(f.nutr==="k"||f.nutr==="po4")){ const ind=byKey(f.nutr), st=status(ind,valueOf(rec,f.nutr)); if(st.s!=="green"&&st.dir==="high")s+=` ونتيجة ${ind.ar} عندك مرتفعة (${fmt(ind,rec)} ${ind.unit})، فالأفضل تجنبه حالياً.`; }
+    parts.push(s); });
+  return parts.length?parts.join("\n\n"):null;
+}
+function askQuestion(text){
+  const p=curPat(); text=String(text||"").trim(); if(!p||text.length<3)return;
+  const q={id:"q"+Date.now(),cid:p.cid,name:p.name,text,t:Date.now()}, ans=autoAnswer(text,p);
+  if(ans){q.status="auto";q.answer=ans;q.by="دليل التغذية المعتمد";q.at=Date.now();} else q.status="pending";
+  state.diet.questions.push(q); saveDiet(); render();
+  const c=$("#view .chat"); if(c&&c.lastElementChild)c.lastElementChild.scrollIntoView({block:"nearest"});
+}
+function vPAsk(p){
+  const D=state.diet, qs=D.questions.filter(q=>q.cid===p.cid).sort((a,b)=>a.t-b.t);
+  const sugg=["هل أقدر آكل الموز؟","هل التمر مناسب لي؟","كم كوب ماء مسموح لي؟","هل الجبن يرفع الفوسفور؟","هل أقدر أصوم رمضان؟"];
+  return `<div class="focus"><span class="tile" style="color:var(--c6)">${ic("apple")}</span><p>اسأل عن أي طعام أو عن نظامك الغذائي. الرد التلقائي يأتي فقط من الإرشادات التي اعتمدتها أخصائية التغذية، وأي سؤال آخر يصلها لترد عليه بنفسها.</p></div>
+  <div class="panel stack">
+    <div class="chat">${qs.map(q=>`<div class="bub q">${esc(q.text)}<span class="meta">${relTime(q.t)}</span></div>${q.status==="pending"
+      ?`<div class="bub a pending">وصل سؤالك لأخصائية التغذية، وسيظهر الرد هنا بعد مراجعتها.</div>`
+      :`<div class="bub a">${esc(q.answer)}<span class="meta">${ic(q.status==="auto"?"check":"apple")} ${q.status==="auto"?"رد تلقائي من دليل التغذية المعتمد":"رد أخصائية التغذية: "+esc(q.by)} · ${relTime(q.at)}</span></div>`}`).join("")||`<p class="muted">لا توجد أسئلة بعد. جرّب أحد الأسئلة المقترحة بالأسفل.</p>`}</div>
+    <div class="sugg">${sugg.map(s=>`<button type="button" class="chipbtn" data-sugg="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+    <div class="askbar">${fbox("msg",`<input id="askIn" placeholder="اكتب سؤالك هنا…" autocomplete="off" aria-label="سؤالك">`)}<button type="button" class="btn" id="askSend">${ic("send")} إرسال</button></div>
+  </div>
+  <p class="note">${ic("info")}<span>الإرشادات معتمدة من ${esc(D.foodsMeta.by)} بتاريخ ${new Date(D.foodsMeta.at).toLocaleDateString("ar-OM")}.</span></p>`;
+}
+function vSDiet(){
+  const D=state.diet, can=isDiet(), tab=state.dietTab||"q", pend=D.questions.filter(q=>q.status==="pending").length;
+  const tabs=[["q",`أسئلة المرضى${pend?` (${pend})`:""}`],["faq","الإجابات الجاهزة"],["food","دليل الأطعمة"],["adv","إرشادات النتائج"]];
+  const meta=m=>`<span class="small muted">آخر اعتماد: <b>${esc(m.by)}</b> · ${fmtTime(m.at)}</span>`;
+  const delBtn=(key,label)=>{const armed=state.delArm===key;return can?`<button type="button" class="btn ghost sm del${armed?" armed":""}" data-ddel="${esc(key)}">${armed?"تأكيد الحذف":label||"حذف"}</button>`:"";};
+  let body="";
+  if(tab==="q"){
+    const all=D.questions.slice().sort((a,b)=>(a.status==="pending")-(b.status==="pending")||0).sort((a,b)=>(b.status==="pending")-(a.status==="pending")||b.t-a.t), pg=paginate("dq",all,"سؤال");
+    body=pg.items.map(q=>{const st=q.status==="pending"?["s-yellow","بانتظار الرد"]:q.status==="auto"?["s-na","رد تلقائي"]:["s-green","تم الرد"];
+      return `<div class="panel stack"><div class="row between"><div><b>${esc(q.name)}</b> <span class="small muted">· ${relTime(q.t)}</span></div><span class="pill ${st[0]}">${st[1]}</span></div>
+      <div class="bub q" style="align-self:flex-start">${esc(q.text)}</div>
+      ${q.status!=="pending"?`<div class="bub a" style="align-self:stretch;max-width:none">${esc(q.answer)}<span class="meta">${q.status==="auto"?"رد تلقائي من دليل التغذية المعتمد":"بواسطة "+esc(q.by)} · ${relTime(q.at)}</span></div>`
+        :can?`<textarea class="msg" style="min-height:110px" id="ans-${q.id}" placeholder="اكتبي الرد للمريض…"></textarea>
+          <div class="egrid"><label class="switch light"><input type="checkbox" role="switch" id="sv-${q.id}" checked><span class="track"></span>احفظه كإجابة جاهزة للأسئلة المشابهة</label>
+          <label class="field">كلمات مفتاحية (اختياري)${fbox("search",`<input id="kw-${q.id}" placeholder="مثال: كنافه، حلويات">`)}</label></div>
+          <div class="row" style="justify-content:flex-end"><button type="button" class="btn" data-answer="${q.id}">${ic("send")} إرسال الرد</button></div>`
+        :`<p class="small muted">بانتظار رد أخصائية التغذية.</p>`}</div>`;}).join("")||`<p class="muted">لا توجد أسئلة.</p>`;
+    body+=pg.html;
+  }
+  if(tab==="faq"){
+    body=`${can?`<div class="panel stack"><h3>إضافة إجابة جاهزة</h3><div class="egrid"><label class="field">السؤال${fbox("msg",`<input id="fqQ" placeholder="مثال: هل أقدر آكل الحلويات؟">`)}</label><label class="field">كلمات مفتاحية مفصولة بفاصلة${fbox("search",`<input id="fqK" placeholder="حلويات، سكر، كيك">`)}</label></div>
+      <textarea class="msg" style="min-height:100px" id="fqA" placeholder="نص الإجابة المعتمدة…"></textarea><div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="faqAdd">${ic("check")} اعتماد وإضافة</button></div></div>`:""}
+    <div class="table-wrap"><table><thead><tr><th>السؤال</th><th>الكلمات المفتاحية</th><th>الإجابة</th><th>اعتمدها</th><th></th></tr></thead><tbody>
+    ${D.faq.map(f=>`<tr><td><b>${esc(f.q)}</b></td><td><div class="flagcell">${f.kw.map(k=>`<span class="pill s-na">${esc(k)}</span>`).join("")}</div></td><td class="small" style="white-space:normal;min-width:260px">${esc(f.a)}</td><td class="small">${esc(f.by)}<div class="muted">${fmtTime(f.at)}</div></td><td>${delBtn("fq:"+f.id)}</td></tr>`).join("")||`<tr><td colspan="5" class="muted">لا توجد إجابات جاهزة.</td></tr>`}
+    </tbody></table></div>`;
+  }
+  if(tab==="food"){
+    body=`<div class="row between">${meta(D.foodsMeta)}</div>
+    ${can?`<div class="panel stack"><h3>إضافة صنف للدليل</h3><div class="egrid"><label class="field">اسم الطعام${fbox("apple",`<input id="fdN" placeholder="مثال: الكنافة">`)}</label><label class="field">كلمات البحث${fbox("search",`<input id="fdK" placeholder="كنافه، حلويات">`)}</label>
+      <label class="field">العنصر الغذائي<span class="box soft">${ic("flask")}<select id="fdT">${Object.entries(NUTR_L).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>${ic("chev","chev")}</span></label>
+      <label class="field">التصنيف<span class="box soft">${ic("sliders")}<select id="fdL"><option value="red">قلّل منه</option><option value="yellow">باعتدال</option><option value="green">خيار مناسب</option></select>${ic("chev","chev")}</span></label></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="foodAdd">${ic("check")} اعتماد وإضافة</button></div></div>`:""}
+    ${Object.entries(NUTR_L).map(([nk,nl])=>{const its=D.foods.filter(f=>f.nutr===nk); if(!its.length)return "";
+      return `<div class="panel stack"><h3>${nl}</h3><div class="table-wrap"><table><tbody>${its.map(f=>`<tr><td><b>${esc(f.name)}</b></td><td><span class="pill s-${f.level}"><span class="dot s-${f.level}"></span>${LEVEL_TXT[f.level]}</span></td><td class="small muted" style="white-space:normal">${f.kw.map(esc).join("، ")}</td><td>${delBtn("fd:"+f.id)}</td></tr>`).join("")}</tbody></table></div></div>`;}).join("")}`;
+  }
+  if(tab==="adv"){
+    body=`<div class="row between"><p class="muted small" style="flex:1">هذه النصوص تظهر للمريض تحت كل نتيجة وفي رسالة التنبيه الشهرية.</p>${meta(D.adviceMeta)}</div>
+    <div class="egrid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${DIET_KEYS.map(([k,d])=>{const ind=byKey(k);return `<label class="field">${ind.ar} — ${d==="high"?"مرتفع":"منخفض"}<textarea class="msg" style="min-height:96px;color:var(--ink);font-weight:400" id="adv-${k}-${d}"${can?"":" readonly"}>${esc(adv(k,d))}</textarea></label>`;}).join("")}</div>
+    ${can?`<div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="advSave">${ic("check")} اعتماد الإرشادات</button></div>`:""}`;
+  }
+  return `<div class="focus ${can?"s-green":"s-yellow"}"><span class="tile">${ic(can?"shield":"info")}</span><p>${can?"أنتِ مسجّلة بصفة أخصائية تغذية: لديك صلاحية اعتماد الإرشادات وإضافة الأطعمة والرد على أسئلة المرضى.":"عرض فقط. اعتماد الإرشادات وتعديل دليل الأطعمة والرد على أسئلة المرضى من صلاحية أخصائية التغذية (الدخول بصفة «أخصائي/ة تغذية»)."}</p></div>
+  <div class="toggles light" role="group" aria-label="أقسام التغذية">${tabs.map(t=>`<button type="button" data-dtab="${t[0]}" aria-pressed="${tab===t[0]}">${t[1]}</button>`).join("")}</div>
+  ${body}`;
+}
+function dietAction(t){
+  const D=state.diet, u=(state.user||{}).name||"";
+  const need=()=>{ if(!isDiet()){toast("هذه الصلاحية لأخصائية التغذية فقط");return false;} return true; };
+  const an=t.closest("[data-answer]");
+  if(an){ if(!need())return true; const q=D.questions.find(x=>x.id===an.dataset.answer), txt=($("#ans-"+q.id).value||"").trim(); if(txt.length<3){toast("اكتبي نص الرد");return true;}
+    q.status="answered"; q.answer=txt; q.by=u; q.at=Date.now();
+    if($("#sv-"+q.id).checked){ let kw=($("#kw-"+q.id).value||"").split(/[،,]/).map(s=>normAr(s.trim())).filter(Boolean);
+      if(!kw.length)kw=normAr(q.text).replace(/[؟?!.]/g," ").split(/\s+/).filter(w=>w.length>=3&&!STOP.includes(w)).slice(0,3);
+      D.faq.push({id:"a"+Date.now(),q:q.text,kw,a:txt,by:u,at:Date.now()}); }
+    saveDiet(); logAct("diet","رد على سؤال غذائي",q.name); render(); toast("تم إرسال الرد للمريض"); return true; }
+  if(t.closest("#faqAdd")){ if(!need())return true; const q=$("#fqQ").value.trim(), a=$("#fqA").value.trim(), kw=$("#fqK").value.split(/[،,]/).map(s=>normAr(s.trim())).filter(Boolean);
+    if(q.length<3||a.length<3||!kw.length){toast("أكملي السؤال والكلمات المفتاحية والإجابة");return true;}
+    D.faq.push({id:"a"+Date.now(),q,kw,a,by:u,at:Date.now()}); saveDiet(); logAct("diet","اعتماد إجابة غذائية جاهزة",q); render(); return true; }
+  if(t.closest("#foodAdd")){ if(!need())return true; const n=$("#fdN").value.trim(), kw=$("#fdK").value.split(/[،,]/).map(s=>normAr(s.trim())).filter(Boolean);
+    if(n.length<2){toast("اكتبي اسم الطعام");return true;} if(!kw.length)kw=[normAr(n).replace(/^ال/,"")];
+    D.foods.push({id:"f"+Date.now(),name:n,kw,nutr:$("#fdT").value,level:$("#fdL").value}); D.foodsMeta={by:u,at:Date.now()}; saveDiet(); logAct("diet","إضافة صنف لدليل الأطعمة",`${n} · ${LEVEL_TXT[$("#fdL").value]}`); render(); return true; }
+  if(t.closest("#advSave")){ if(!need())return true; DIET_KEYS.forEach(([k,d])=>{const el=$(`#adv-${k}-${d}`); if(el)D.advice[k+"."+d]=el.value.trim();}); D.adviceMeta={by:u,at:Date.now()}; saveDiet(); logAct("diet","اعتماد إرشادات النتائج الغذائية",""); render(); toast("تم اعتماد الإرشادات"); return true; }
+  const dd=t.closest("[data-ddel]");
+  if(dd){ if(!need())return true; const key=dd.dataset.ddel; if(state.delArm!==key){state.delArm=key;render();return true;}
+    const [kind,id]=key.split(":"); if(kind==="fq")D.faq=D.faq.filter(f=>f.id!==id); else {D.foods=D.foods.filter(f=>f.id!==id); D.foodsMeta={by:u,at:Date.now()};}
+    state.delArm=null; saveDiet(); logAct("diet",kind==="fq"?"حذف إجابة جاهزة":"حذف صنف من دليل الأطعمة",""); render(); return true; }
+  return false;
+}
+
+/* ---------- supplies store ---------- */
+const curPatients=()=>{ const m=state.months.at(-1); return m?[...state.patients.values()].filter(p=>p.byMonth[m.id]).length:state.patients.size; };
+const estSessions=()=>Math.max(1,Math.round(curPatients()*3/state.stock.settings.workDays));
+function avgDaily(){ const d=state.stock.days.slice(-7); return d.length?d.reduce((a,b)=>a+b.sessions,0)/d.length:estSessions(); }
+const dailyUse=it=>it.type==="pp"?it.per*avgDaily():it.per/state.stock.settings.workDays;
+const coverDays=it=>{const u=dailyUse(it);return u>0?it.stock/u:Infinity;};
+const coverSt=d=>d<3?"red":d<7?"yellow":"green";
+const cycleNeed=it=>it.type==="pp"?it.per*avgDaily()*state.stock.settings.workDays:it.per*it.cycle;
+function suggest(it){ const q=Math.ceil(cycleNeed(it)*(1+state.stock.settings.safety/100)-it.stock); if(q<=0)return 0; const p=Math.max(1,it.pack||1); return Math.ceil(q/p)*p; }
+const fmtQ=n=>Number.isInteger(+n)?String(n):(+n).toFixed(1);
+const catL=it=>it.type==="pp"?"حسب عدد المرضى":it.cycle===2?"ثابت · كل أسبوعين":"ثابت · أسبوعي";
+function orderText(){
+  const rows=state.stock.items.map(it=>({it,sg:suggest(it)})).filter(r=>r.sg>0), pp=rows.filter(r=>r.it.type==="pp"), fx=rows.filter(r=>r.it.type!=="pp");
+  const L=["طلب مستلزمات وحدة الغسيل الكلوي","التاريخ: "+new Date().toLocaleDateString("ar-OM"),"متوسط الجلسات اليومية: "+avgDaily().toFixed(1)+" جلسة",""];
+  if(pp.length){L.push("أولاً: مستلزمات حسب عدد المرضى"); pp.forEach(r=>L.push(`- ${r.it.name}: ${r.sg} ${r.it.unit}`)); L.push("");}
+  if(fx.length){L.push("ثانياً: مستلزمات ثابتة"); fx.forEach(r=>L.push(`- ${r.it.name}: ${r.sg} ${r.it.unit}${r.it.cycle===2?" (تكفي أسبوعين)":""}`)); L.push("");}
+  if(!rows.length)L.push("لا توجد أصناف تحتاج طلباً هذا الأسبوع.","");
+  L.push("أُعدّ بواسطة: "+((state.user||{}).name||"")); return L.join("\n");
+}
+function vSStock(){
+  const S=state.stock, avg=avgDaily(), est=estSessions(), last=S.days.at(-1);
+  const rows=S.items.map(it=>({it,cd:coverDays(it),sg:suggest(it)}));
+  const low=rows.filter(r=>coverSt(r.cd)!=="green").length, toOrder=rows.filter(r=>r.sg>0);
+  const pg=paginate("stock",rows.slice().sort((a,b)=>a.cd-b.cd),"صنف"), hp=paginate("stdays",S.days.slice().reverse(),"يوم");
+  const cd=r=>r.cd===Infinity?"—":Math.floor(r.cd)+" يوم";
+  return `<div class="ktiles">
+    ${ktile("cycle","--c1","متوسط الجلسات اليومية",avg.toFixed(1),"",`<span class="delta flat">${S.days.length?"آخر "+Math.min(7,S.days.length)+" أيام مسجّلة":"تقدير من عدد المرضى"}</span>`,mini(S.days.slice(-7).map(d=>d.sessions),"var(--c1)"))}
+    ${ktile("alert","--c5","أصناف منخفضة",low,"",`<span class="delta ${low?"bad":"good"}">${rows.filter(r=>coverSt(r.cd)==="red").length} أقل من 3 أيام</span>`,"")}
+    ${ktile("box","--c4","أصناف في طلب الأسبوع",toOrder.length,"",`<span class="delta flat">من ${S.items.length} صنف</span>`,"")}
+    ${ktile("cal","--c2","آخر تسجيل استهلاك",last?new Date(last.date).toLocaleDateString("ar-OM",{day:"numeric",month:"short"}):"—","",`<span class="delta flat">${last?last.sessions+" جلسة":"لا يوجد"}</span>`,"")}
+  </div>
+  <div class="dash g-2-1">
+    <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("cal")}</span>تسجيل استهلاك اليوم</h3>
+      <p class="small muted">أدخل عدد جلسات الغسيل اليوم. يخصم النظام المستلزمات المرتبطة بعدد المرضى تلقائياً (الكمية لكل جلسة × عدد الجلسات)، ويخصم نصيب اليوم من المستلزمات الثابتة.</p>
+      <div class="egrid"><label class="field">التاريخ${fbox("cal",`<input type="date" id="stDate" value="${isoDay(new Date())}">`)}</label><label class="field">عدد الجلسات${fbox("users",`<input id="stSess" inputmode="numeric" value="${est}">`,"جلسة")}</label></div>
+      <div class="row"><button type="button" class="btn" id="stApply">${ic("check")} تسجيل وخصم الاستهلاك</button>${last&&last.ded?`<button type="button" class="btn ghost" id="stUndo">تراجع عن آخر تسجيل</button>`:""}<span class="err">${esc(state.stMsg||"")}</span></div>
+      <p class="small muted">التقدير: ${curPatients()} مريض × 3 جلسات أسبوعياً ÷ ${S.settings.workDays} أيام عمل = ${est} جلسة يومياً.</p></div>
+    <div class="panel stack"><div class="chead"><div><h3>أيام التغطية</h3><p>كم يوماً يكفي الرصيد الحالي (حتى 14 يوماً)</p></div></div>
+      <div class="hbars">${rows.slice().sort((a,b)=>a.cd-b.cd).slice(0,8).map(r=>{const s=coverSt(r.cd);return `<div class="hb-row" style="grid-template-columns:minmax(0,1fr) 90px 52px"><span class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.it.name)}</span><div class="hb-track"><i style="width:${Math.min(100,(r.cd===Infinity?14:r.cd)/14*100)}%;background:var(--${s==="red"?"bad":s==="yellow"?"warn":"ok"})"></i></div><b class="hb-n small">${cd(r)}</b></div>`;}).join("")}</div></div>
+  </div>
+  <div class="panel stack"><div class="row between"><h3 class="sec-h"><span class="lt">${ic("box")}</span>أرصدة المستلزمات</h3><div class="legend"><span><i class="dot s-red"></i>أقل من 3 أيام</span><span><i class="dot s-yellow"></i>أقل من أسبوع</span><span><i class="dot s-green"></i>كافٍ</span></div></div>
+    <div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الفئة</th><th>الاستهلاك</th><th>الرصيد</th><th>يكفي لـ</th><th>الطلب المقترح</th><th>استلام</th></tr></thead><tbody>
+    ${pg.items.map(r=>{const it=r.it,s=coverSt(r.cd),armed=state.delArm==="st:"+it.id;return `<tr><td><b>${esc(it.name)}</b></td><td><span class="pill ${it.type==="pp"?"s-na":"s-green"}" style="${it.type==="pp"?"":"background:color-mix(in srgb,var(--c3) 14%,transparent);color:var(--c3)"}">${catL(it)}</span></td>
+      <td class="small">${fmtQ(it.per)} ${esc(it.unit)} ${it.type==="pp"?"لكل جلسة":"أسبوعياً"}</td><td><b class="num">${fmtQ(it.stock)}</b> <span class="small muted">${esc(it.unit)}</span></td><td><span class="pill s-${s}">${cd(r)}</span></td>
+      <td>${r.sg?`<b class="num">${r.sg}</b> <span class="small muted">${esc(it.unit)}</span>`:`<span class="muted small">لا يحتاج</span>`}</td>
+      <td><div class="row" style="gap:6px;flex-wrap:nowrap"><span class="box soft" style="height:36px;width:96px;padding-inline:10px"><input id="rc-${it.id}" inputmode="decimal" placeholder="الكمية" aria-label="كمية الاستلام"></span><button type="button" class="btn ghost sm" data-recv="${it.id}">استلام</button><button type="button" class="btn ghost sm del${armed?" armed":""}" data-sdel="${it.id}">${armed?"تأكيد":"حذف"}</button></div></td></tr>`;}).join("")}
+    </tbody></table></div>${pg.html}</div>
+  <div class="dash g-1-1">
+    <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("list")}</span>طلب الأسبوع المقترح</h3>
+      <p class="small muted">الكمية = احتياج دورة الطلب (أسبوع، أو أسبوعين للأصناف الثابتة) + ${S.settings.safety}% احتياط − الرصيد الحالي، مقرّبة لحجم العبوة.</p>
+      <textarea class="msg" id="ordTxt" readonly style="min-height:260px">${esc(orderText())}</textarea>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn ghost" id="stRecvAll">استلام الطلب كاملاً</button><button type="button" class="btn" data-copy="ordTxt" data-who="طلب الأسبوع">${ic("copy")} نسخ الطلب</button></div></div>
+    <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("plus")}</span>إضافة صنف</h3>
+      <div class="egrid"><label class="field">اسم الصنف${fbox("box",`<input id="niN" placeholder="مثال: شاش معقم">`)}</label><label class="field">الوحدة${fbox("list",`<input id="niU" placeholder="قطعة، علبة، لتر">`)}</label>
+        <label class="field">نوع الاستهلاك<span class="box soft">${ic("sliders")}<select id="niT"><option value="pp">حسب عدد المرضى (لكل جلسة)</option><option value="fx1">ثابت · يُطلب أسبوعياً</option><option value="fx2">ثابت · يُطلب كل أسبوعين</option></select>${ic("chev","chev")}</span></label>
+        <label class="field">الكمية (لكل جلسة أو أسبوعياً)${fbox("hash",`<input id="niP" inputmode="decimal" placeholder="1">`)}</label>
+        <label class="field">الرصيد الحالي${fbox("box",`<input id="niS" inputmode="decimal" placeholder="0">`)}</label><label class="field">حجم العبوة للطلب${fbox("box",`<input id="niK" inputmode="numeric" placeholder="1">`)}</label></div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn" id="stAdd">${ic("check")} إضافة الصنف</button></div>
+      <h3 style="margin-top:8px">إعدادات الحساب</h3>
+      <div class="egrid"><label class="field">أيام العمل في الأسبوع${fbox("cal",`<input id="stWD" inputmode="numeric" value="${S.settings.workDays}">`,"يوم")}</label><label class="field">نسبة الاحتياط${fbox("shield",`<input id="stSafe" inputmode="numeric" value="${S.settings.safety}">`,"%")}</label></div></div>
+  </div>
+  <div class="panel stack"><h3 class="sec-h"><span class="lt">${ic("clock")}</span>سجل الاستهلاك اليومي</h3>
+    <div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>عدد الجلسات</th><th>بواسطة</th></tr></thead><tbody>${hp.items.map(d=>`<tr><td>${new Date(d.date).toLocaleDateString("ar-OM",{weekday:"long",day:"numeric",month:"short"})}</td><td class="num">${d.sessions}</td><td class="small">${esc(d.by)}</td></tr>`).join("")||`<tr><td colspan="3" class="muted">لا يوجد تسجيل بعد.</td></tr>`}</tbody></table></div>${hp.html}</div>`;
+}
+function stockAction(t){
+  const S=state.stock, u=(state.user||{}).name||"";
+  if(t.closest("#stApply")){ const date=$("#stDate").value, n=parseInt(toLatin($("#stSess").value),10);
+    if(!date||!(n>=0&&n<=2000)){state.stMsg="أدخل التاريخ وعدد الجلسات بشكل صحيح.";render();return true;}
+    if(S.days.some(d=>d.date===date)){state.stMsg="تم تسجيل هذا اليوم مسبقاً.";render();return true;}
+    const ded={}; S.items.forEach(it=>{const q=it.type==="pp"?it.per*n:it.per/S.settings.workDays, take=Math.min(it.stock,q); it.stock=+(it.stock-take).toFixed(2); ded[it.id]=take;});
+    S.days.push({date,sessions:n,by:u,t:Date.now(),ded}); state.stMsg=""; saveStock(); logAct("stock","تسجيل استهلاك يومي",`${date} · ${n} جلسة`); render(); toast(`تم خصم استهلاك ${n} جلسة`); return true; }
+  if(t.closest("#stUndo")){ const d=S.days.at(-1); if(d&&d.ded){ S.items.forEach(it=>{if(d.ded[it.id])it.stock=+(it.stock+d.ded[it.id]).toFixed(2);}); S.days.pop(); saveStock(); logAct("stock","تراجع عن تسجيل استهلاك",`${d.date} · ${d.sessions} جلسة`); render(); } return true; }
+  const rv=t.closest("[data-recv]"); if(rv){ const it=S.items.find(x=>x.id===rv.dataset.recv), q=parseFloat(toLatin($("#rc-"+it.id).value)); if(!(q>0)){toast("أدخل كمية الاستلام");return true;}
+    it.stock=+(it.stock+q).toFixed(2); saveStock(); logAct("stock","استلام مستلزمات",`${it.name}: ${fmtQ(q)} ${it.unit}`); render(); toast("تمت إضافة الكمية للرصيد"); return true; }
+  if(t.closest("#stRecvAll")){ let c=0; S.items.forEach(it=>{const q=suggest(it); if(q>0){it.stock+=q;c++;}}); if(!c){toast("لا يوجد طلب لاستلامه");return true;} saveStock(); logAct("stock","استلام طلب الأسبوع كاملاً",`${c} أصناف`); render(); toast(`تم استلام ${c} أصناف`); return true; }
+  if(t.closest("#stAdd")){ const n=$("#niN").value.trim(), un=$("#niU").value.trim()||"قطعة", ty=$("#niT").value, per=parseFloat(toLatin($("#niP").value)), st=parseFloat(toLatin($("#niS").value))||0, pk=parseInt(toLatin($("#niK").value),10)||1;
+    if(n.length<2||!(per>0)){toast("أدخل اسم الصنف والكمية");return true;}
+    S.items.push({id:"s"+Date.now(),name:n,unit:un,type:ty==="pp"?"pp":"fx",per,cycle:ty==="fx2"?2:1,stock:st,pack:pk}); saveStock(); logAct("stock","إضافة صنف للمخزن",`${n} · ${ty==="pp"?"حسب عدد المرضى":"ثابت"}`); render(); return true; }
+  const sd=t.closest("[data-sdel]"); if(sd){ const key="st:"+sd.dataset.sdel; if(state.delArm!==key){state.delArm=key;render();return true;}
+    const it=S.items.find(x=>x.id===sd.dataset.sdel); S.items=S.items.filter(x=>x!==it); state.delArm=null; saveStock(); logAct("stock","حذف صنف من المخزن",it?it.name:""); render(); return true; }
+  return false;
 }
 function vSLog(){
   const all=state.log.slice().reverse(), pg=paginate("log",all,"عملية");
@@ -1278,7 +1554,8 @@ function vSSettings(){
 /* ---------- render ---------- */
 function renderNav(){
   const pend=monthList().filter(x=>overall(x.rec)!=="green"&&!state.reviewed[x.mid+":"+x.p.cid]).length;
-  $("#nav").innerHTML=Object.entries(ROUTES).filter(([,r])=>r.role===state.role).map(([k,r])=>`<a href="#${k}" ${k===route?'aria-current="page"':""}><span class="ico">${ic(r.icon)}</span>${r.label}${k==="s-messages"&&pend?`<span class="badge">${pend}</span>`:""}${k==="p-alerts"?`<span class="badge" style="background:var(--accent)">١</span>`:""}</a>`).join("");
+  const dPend=state.diet.questions.filter(q=>q.status==="pending").length, sLow=state.stock.items.filter(it=>coverSt(coverDays(it))==="red").length;
+  $("#nav").innerHTML=Object.entries(ROUTES).filter(([,r])=>r.role===state.role).map(([k,r])=>`<a href="#${k}" ${k===route?'aria-current="page"':""}><span class="ico">${ic(r.icon)}</span>${r.label}${k==="s-messages"&&pend?`<span class="badge">${pend}</span>`:""}${k==="s-diet"&&dPend?`<span class="badge">${dPend}</span>`:""}${k==="s-stock"&&sLow?`<span class="badge" style="background:var(--warn)">${sLow}</span>`:""}${k==="p-alerts"?`<span class="badge" style="background:var(--accent)">١</span>`:""}</a>`).join("");
   $("#roleP").setAttribute("aria-pressed",state.role==="patient"); $("#roleS").setAttribute("aria-pressed",state.role==="staff");
 }
 function render(){
@@ -1292,10 +1569,10 @@ function render(){
     const p=curPat(); if(!p){$("#view").innerHTML="<p>لا توجد بيانات.</p>";return;}
     const mid=patMonthId(p), rec=p.byMonth[mid], month=state.months.find(m=>m.id===mid);
     $("#crumb").textContent="بوابة المريض · "+(state.month==="ALL"?"كل الأشهر":month.label); $("#title").textContent=r.title(p);
-    html={"p-home":()=>vPHome(p,rec,month),"p-labs":()=>vPLabs(p,rec),"p-ktv":()=>vPKtv(p,rec),"p-alerts":()=>vPAlerts(p),"p-food":()=>vPFood(p,rec),"p-fluid":()=>vPFluid(),"p-learn":()=>vPLearn(p,rec)}[route]();
+    html={"p-home":()=>vPHome(p,rec,month),"p-labs":()=>vPLabs(p,rec),"p-ktv":()=>vPKtv(p,rec),"p-alerts":()=>vPAlerts(p),"p-ask":()=>vPAsk(p),"p-food":()=>vPFood(p,rec),"p-fluid":()=>vPFluid(),"p-learn":()=>vPLearn(p,rec)}[route]();
   }else{
     $("#crumb").textContent="لوحة الطاقم · "+monthLabel(); $("#title").textContent=r.title();
-    html={"s-home":vSHome,"s-patients":vSPatients,"s-messages":vSMessages,"s-report":vSReport,"s-import":vSImport,"s-calc":vSCalc,"s-settings":vSSettings,"s-log":vSLog,"s-entry":vSEntry}[route]();
+    html={"s-home":vSHome,"s-patients":vSPatients,"s-messages":vSMessages,"s-report":vSReport,"s-import":vSImport,"s-calc":vSCalc,"s-settings":vSSettings,"s-log":vSLog,"s-entry":vSEntry,"s-diet":vSDiet,"s-stock":vSStock}[route]();
   }
   const ae=document.activeElement, fid=ae&&ae.id&&$("#view").contains(ae)?ae.id:null;
   let sel=null; try{sel=fid?[ae.selectionStart,ae.selectionEnd]:null;}catch(e){}
@@ -1306,7 +1583,7 @@ function render(){
 function onHash(){ const h=location.hash.slice(1); route=ROUTES[h]?h:"s-home"; render(); window.scrollTo(0,0); }
 function renderUser(){
   const u=state.user, el=$("#userChip"); el.hidden=!u; if(!u)return;
-  el.innerHTML=`<span class="avatar" aria-hidden="true">${esc(firstWord(u.name).charAt(0))}</span><div><b>${esc(u.name)}</b><small>الرقم الوظيفي <span class="num">${esc(u.emp)}</span></small></div><button type="button" class="iconbtn" id="logout" aria-label="تسجيل الخروج" title="تسجيل الخروج">${ic("logout")}</button>`;
+  el.innerHTML=`<span class="avatar" aria-hidden="true">${esc(firstWord(u.name).charAt(0))}</span><div><b>${esc(u.name)}</b><small>${ROLE_L[u.role||"nurse"]} · الرقم الوظيفي <span class="num">${esc(u.emp)}</span></small></div><button type="button" class="iconbtn" id="logout" aria-label="تسجيل الخروج" title="تسجيل الخروج">${ic("logout")}</button>`;
 }
 function runSplash(msg,cb){
   const sp=$("#splash"); $("#spMsg").textContent=msg; sp.hidden=false; sp.classList.remove("out","run"); void sp.offsetWidth; sp.classList.add("run");
@@ -1315,6 +1592,8 @@ function runSplash(msg,cb){
 function showLogin(){ $(".app").inert=true; $(".app").hidden=true; $("#login").hidden=false; setTimeout(()=>{const f=$("#lgName");if(f)f.focus();},60); }
 function enterApp(){ $("#login").hidden=true; $(".app").hidden=false; $(".app").inert=false; renderUser(); if(location.hash.slice(1)!=="s-home"&&!ROUTES[location.hash.slice(1)])go("s-home"); else render(); }
 const toLatin=s=>String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).trim();
+let lgRole="nurse";
+$("#lgForm").addEventListener("click",e=>{const b=e.target.closest("[data-lrole]"); if(!b)return; lgRole=b.dataset.lrole; document.querySelectorAll("[data-lrole]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));});
 $("#lgForm").addEventListener("submit",e=>{
   e.preventDefault();
   const name=$("#lgName").value.trim().replace(/\s+/g," "), cid=toLatin($("#lgCid").value), emp=toLatin($("#lgEmp").value);
@@ -1324,8 +1603,8 @@ $("#lgForm").addEventListener("submit",e=>{
   let first=null;
   checks.forEach(([id,eid,ok,msg])=>{ const inp=$("#"+id); inp.closest(".box").classList.toggle("invalid",!ok); inp.setAttribute("aria-invalid",String(!ok)); $("#"+eid).textContent=ok?"":msg; if(!ok&&!first)first=inp; });
   if(first){first.focus();return;}
-  state.user={name,cid,emp,at:Date.now()}; saveLS("hd-user",state.user);
-  logAct("auth","تسجيل دخول",`الرقم الوظيفي ${emp}`);
+  state.user={name,cid,emp,role:lgRole,at:Date.now()}; saveLS("hd-user",state.user);
+  logAct("auth","تسجيل دخول",`${ROLE_L[lgRole]} · الرقم الوظيفي ${emp}`);
   $("#login").hidden=true;
   runSplash(`أهلاً ${firstWord(name)}، جاري الدخول…`,()=>{ location.hash="s-home"; enterApp(); });
 });
@@ -1346,6 +1625,10 @@ const view=$("#view");
 view.addEventListener("click",e=>{
   const t=e.target;
   const tr=t.closest("[data-cid]"); if(tr){state.patient=tr.dataset.cid;const pp=state.patients.get(tr.dataset.cid);logAct("view","معاينة شاشة مريض",pp?pp.name:"");go("p-home");return;}
+  if(dietAction(t))return; if(stockAction(t))return;
+  const dt=t.closest("[data-dtab]"); if(dt){state.dietTab=dt.dataset.dtab;state.delArm=null;render();return;}
+  const sg=t.closest("[data-sugg]"); if(sg){askQuestion(sg.dataset.sugg);return;}
+  if(t.closest("#askSend")){const i=$("#askIn"); if(i&&i.value.trim().length>=3)askQuestion(i.value); else toast("اكتب سؤالك أولاً"); return;}
   const em=t.closest("[data-emode]"); if(em){const e=state.entry; e.mode=em.dataset.emode; if(e.mode==="existing"&&!state.patients.has(e.cid)){const f=[...state.patients.values()].sort(byName)[0]; e.cid=f?f.cid:"";} entryPrefill(); render(); return;}
   if(t.closest("#enSave")){entrySave();return;}
   if(t.closest("#enClear")){const e=state.entry; e.vals={}; e.edu={}; e.bad=[]; e.msg=""; render(); return;}
@@ -1364,13 +1647,15 @@ view.addEventListener("click",e=>{
   if(t.id==="advClear"||t.id==="advClear2"){const open=A.open;state.adv=ADV_DEFAULT();state.adv.open=open;state.q="";resetPages();render();return;}
   const ch=t.closest("[data-chip]"); if(ch){const c=ch.dataset.chip; if(c==="st")A.st={red:true,yellow:true,green:true}; else if(c==="worse")A.worse=false; else if(c==="edu")A.edu=""; else if(c.startsWith("rule:"))A.rules.splice(+c.slice(5),1); resetPages();render();return;}
   const fb=t.closest("[data-food]"); if(fb){state.food=fb.dataset.food;render();return;}
-  const cp=t.closest("[data-copy]"); if(cp){const ta=$("#"+cp.dataset.copy);copyText(ta.value,ta);logAct("copy","نسخ رسالة تنبيه",cp.dataset.who||"");return;}
+  const cp=t.closest("[data-copy]"); if(cp){const ta=$("#"+cp.dataset.copy);copyText(ta.value,ta);if(cp.dataset.copy==="ordTxt")logAct("stock","نسخ طلب الأسبوع",""); else logAct("copy","نسخ رسالة تنبيه",cp.dataset.who||"");return;}
   if(t.id==="resetSample"){loadData(sample(),"sample");importNote="";logAct("import","العودة للبيانات التجريبية","");render();return;}
   if(t.id==="thrReset"){JSON.parse(DEFAULT_T).forEach((x,i)=>IND[i].t=x);try{localStorage.removeItem("hd-thresholds");}catch(err){}logAct("settings","استعادة حدود الألوان المقترحة","");render();return;}
 });
 view.addEventListener("change",e=>{
   const t=e.target;
   if(t.id==="file"&&t.files[0]){handleFile(t.files[0]);t.value="";}
+  if(t.id==="stWD"){const n=parseInt(toLatin(t.value),10); if(n>=1&&n<=7){state.stock.settings.workDays=n;saveStock();logAct("settings","تعديل أيام العمل في المخزن",n+" أيام");} render(); return;}
+  if(t.id==="stSafe"){const n=parseInt(toLatin(t.value),10); if(n>=0&&n<=100){state.stock.settings.safety=n;saveStock();logAct("settings","تعديل نسبة احتياط المخزن",n+"%");} render(); return;}
   if(t.id==="en-pat"){state.entry.cid=t.value;entryPrefill();render();return;}
   if(t.id==="en-month"){state.entry.midx=+t.value;entryPrefill();render();return;}
   if(t.dataset&&t.dataset.edu){state.entry.edu[t.dataset.edu]=t.checked;return;}
@@ -1399,6 +1684,7 @@ view.addEventListener("input",e=>{
 });
 ["dragenter","dragover"].forEach(ev=>view.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest("#drop");if(d){e.preventDefault();d.classList.add("over");}}));
 ["dragleave","drop"].forEach(ev=>view.addEventListener(ev,e=>{const d=e.target.closest&&e.target.closest("#drop");if(d){e.preventDefault();d.classList.remove("over");if(ev==="drop"&&e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);}}));
+view.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="askIn"){e.preventDefault(); if(e.target.value.trim().length>=3)askQuestion(e.target.value);} });
 window.addEventListener("hashchange",onHash);
 
 document.querySelectorAll("[data-ic]").forEach(el=>{el.insertAdjacentHTML("afterbegin",ic(el.dataset.ic)); if(el.querySelector("select"))el.insertAdjacentHTML("beforeend",ic("chev","chev"));});
